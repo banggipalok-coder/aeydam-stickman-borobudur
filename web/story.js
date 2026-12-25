@@ -32,14 +32,14 @@ export const lightFor = (S, f) => ({ ...LIGHTS[S.light] });
 // Temple centre at origin; characters foreground z ~ 14-20, camera z > 20 looking -z.
 const CAMS = {
   hook: [
-    { f: 0, pos: [2.2, 2.0, 20.5], look: [0.6, 1.6, 14], fov: 36 },
-    { f: 45, pos: [2.4, 2.1, 21], look: [0.4, 1.8, 12], fov: 38 },
+    { f: 0, pos: [3.6, 2.7, 21.5], look: [0, 2.1, 11], fov: 38 },
+    { f: 45, pos: [3.8, 2.9, 22], look: [0, 2.3, 10], fov: 40 },
     { f: 131, pos: [7.5, 5.5, 27], look: [0, 3.6, 2], fov: 44 },
     { f: 160, pos: [8, 5.7, 27.5], look: [0, 3.6, 2], fov: 43 },
   ],
   build: [
-    { f: 161, pos: [-10, 5, 24.5], look: [0, 3.6, 2], fov: 44 },
-    { f: 302, pos: [-7, 6.5, 22], look: [0, 4.4, 1], fov: 42 },
+    { f: 161, pos: [-7.5, 4.2, 25], look: [0, 2.6, 3], fov: 44 },
+    { f: 302, pos: [-5.8, 4.8, 23.5], look: [0, 3.4, 2], fov: 43 },
     { f: 377, pos: [-6.6, 6.8, 22.5], look: [0, 4.4, 1], fov: 41 },
   ],
   relief: [
@@ -149,13 +149,13 @@ export const actorsAt = (f, T) => {
   const worker = (seed, color, o, pos) => out.push(R(T, 'workA', { seed, color, blink: blinkAt(f, seed), bob: idle(f, seed), ...o }, pos, { tint }));
   switch (S.id) {
     case 'hook':
-      hero({ expr: f < 80 ? 'shock' : 'grin', R: f % 60 < 38 ? 'point' : 'up', L: f % 60 < 38 ? 'hang' : 'wave', look: -0.4, headTilt: q(Math.sin(f * 0.14) * 4, 1), tilt: q(Math.sin(f * 0.1) * 3, 1) }, [0.2, 0, 14.2], { s: 0.82 });
+      hero({ expr: f < 80 ? 'shock' : 'grin', R: f % 60 < 38 ? 'point' : 'up', L: f % 60 < 38 ? 'hang' : 'wave', look: -0.4, headTilt: q(Math.sin(f * 0.14) * 4, 1), tilt: q(Math.sin(f * 0.1) * 3, 1) }, [1.3, 0, 14.2], { s: 0.82 });
       break;
     case 'build': {
       const w = q((f % 24) / 24);
-      worker(11, '#b8642f', { expr: 'neutral', step: w, facing: 1, L: 'lift', R: 'lift' }, [-5.4 + (f - 161) * 0.02, 0, 15.2]);
-      worker(12, '#7a4a8c', { expr: 'grin', step: q(((f + 8) % 24) / 24), facing: -1, L: 'lift', R: 'lift' }, [5.4 - (f - 161) * 0.018, 0, 14.6]);
-      worker(13, '#347dc3', { expr: 'neutral', R: 'point', look: 0.4 }, [0, 0, 16.2]);
+      worker(11, '#b8642f', { expr: 'neutral', step: w, facing: 1, L: 'lift', R: 'lift' }, [-4.2 + (f - 161) * 0.02, 0, 13.2]);
+      worker(12, '#7a4a8c', { expr: 'grin', step: q(((f + 8) % 24) / 24), facing: -1, L: 'lift', R: 'lift' }, [4.2 - (f - 161) * 0.018, 0, 12.8]);
+      worker(13, '#347dc3', { expr: 'neutral', R: 'point', look: 0.4 }, [0, 0, 14.2]);
       break;
     }
     case 'relief': {
@@ -166,7 +166,7 @@ export const actorsAt = (f, T) => {
     }
     case 'abandon': {
       for (let i = 0; i < 3; i++) {
-        const x = -6 + i * 2.2 + (f - 582) * 0.045;
+        const x = -2.5 + i * 2.2 + (f - 582) * 0.045;
         out.push(R(T, 'civB', { seed: 20 + i, color: ['#d8a33b', '#5b9a55', '#b83232'][i], expr: 'sad', step: q(((f + i * 7) % 24) / 24), facing: 1, blink: blinkAt(f, 20 + i) }, [x, 0, 16.5 - i * 1.2], { tint }));
       }
       break;
