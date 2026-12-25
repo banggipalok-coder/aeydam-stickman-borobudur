@@ -234,10 +234,10 @@ for (let i = 0; i < 4; i++) {
     add(new THREE.CylinderGeometry(0.62,0.42,0.5,10),M.bronze,x,0.25,z,world);
     for(let i=0;i<9;i++){ const fl=add(new THREE.SphereGeometry(0.13,8,6),toon({color:['#f6c945','#e85d75','#ffffff','#f08a2e'][i%4]}),x+(r()-0.5)*0.8,0.58+r()*0.16,z+(r()-0.5)*0.8,world); fl.scale.y=0.65; }
   }
-  for(const sx of [-8.8,8.8]){ // parasol story props flanking stair
-    add(new THREE.CylinderGeometry(0.07,0.09,4.6,7),M.trunk,sx,2.3,13.5,world);
-    const um=add(new THREE.ConeGeometry(2.15,0.75,12),toon({map:P.tex(P.planks(21)),color:'#e8c97a'}),sx,4.75,13.5,world); um.scale.y=0.8;
-    add(new THREE.SphereGeometry(0.18,8,6),M.bronze,sx,5.25,13.5,world);
+  for(const sx of [-10.6,10.6]){ // parasol story props flanking stair
+    add(new THREE.CylinderGeometry(0.07,0.09,4.6,7),M.trunk,sx,2.3,12.4,world);
+    const um=add(new THREE.ConeGeometry(2.15,0.75,12),toon({map:P.tex(P.planks(21)),color:'#e8c97a'}),sx,4.75,12.4,world); um.scale.y=0.8;
+    add(new THREE.SphereGeometry(0.18,8,6),M.bronze,sx,5.25,12.4,world);
   }
 }
 { const r = P.rng(5150); // moss + grass strips on terrace tops/edges (aerial view not blank)

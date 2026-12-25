@@ -32,8 +32,8 @@ export const lightFor = (S, f) => ({ ...LIGHTS[S.light] });
 // Temple centre at origin; characters foreground z ~ 14-20, camera z > 20 looking -z.
 const CAMS = {
   hook: [ // face close-up -> CUT low-angle wide, dolly push-in + orbit
-    { f: 0, pos: [0.15, 2.5, 19.3], look: [-0.35, 2.35, 15.2], fov: 38 },
-    { f: 53, pos: [-0.05, 2.42, 18.9], look: [-0.35, 2.35, 15.2], fov: 38 },
+    { f: 0, pos: [0.15, 2.32, 19.3], look: [-0.35, 2.18, 15.2], fov: 38 },
+    { f: 53, pos: [-0.05, 2.26, 18.9], look: [-0.35, 2.18, 15.2], fov: 38 },
     { f: 54, pos: [3.1, 1.3, 23.8], look: [-0.35, 2.35, 9], fov: 45 },
     { f: 118, pos: [1.7, 1.7, 22.8], look: [-0.35, 2.35, 9], fov: 44 },
     { f: 160, pos: [1.1, 1.95, 22.3], look: [-0.3, 2.35, 9], fov: 43 },
@@ -41,16 +41,16 @@ const CAMS = {
   build: [ // low tracking beside lanes -> CUT aerial orbit -> CUT low push-in foreman
     { f: 161, pos: [1.5, 3.2, 28.8], look: [-1.05, 2.3, 8], fov: 52 },
     { f: 205, pos: [-1.0, 3.5, 28.0], look: [-0.7, 2.4, 8], fov: 52 },
-    { f: 206, pos: [-9, 12.5, 31], look: [-0.6, 2.4, -2], fov: 47 },
-    { f: 292, pos: [8.5, 11, 30], look: [-0.6, 2.9, -2], fov: 46 },
+    { f: 206, pos: [-7.5, 12.5, 32], look: [-1.1, 2.2, -2], fov: 48 },
+    { f: 292, pos: [6.5, 11, 31], look: [-1.3, 2.6, -2], fov: 47 },
     { f: 293, pos: [1.0, 3.7, 28.9], look: [-1.1, 2.9, 8], fov: 52 },
     { f: 377, pos: [0.2, 3.3, 27.9], look: [-1.2, 3.1, 8], fov: 51 },
   ],
   relief: [ // arc tracking the stair climb -> CUT crane aerial -> CUT push-in platform
     { f: 378, pos: [-1.6, 2.1, 25.6], look: [0, 2.1, 13.8], fov: 47 },
     { f: 462, pos: [1.5, 2.4, 22.8], look: [-0.2, 2.5, 13], fov: 45 },
-    { f: 463, pos: [-6.8, 6.9, 25.8], look: [0, 3.3, 2], fov: 45, roll: -2 },
-    { f: 545, pos: [5.8, 7.7, 26.5], look: [0, 3.8, 1], fov: 44, roll: 2 },
+    { f: 463, pos: [-4.6, 6.3, 27.4], look: [0.3, 2.7, 2], fov: 46, roll: -2 },
+    { f: 545, pos: [4.8, 7.1, 27.8], look: [0.3, 3.1, 1], fov: 45, roll: 2 },
     { f: 546, pos: [0.3, 2.8, 21.5], look: [0.05, 3.05, 12.6], fov: 41 },
     { f: 599, pos: [0.15, 2.95, 20.8], look: [0.05, 3.1, 12.6], fov: 40, roll: -2 },
   ],
