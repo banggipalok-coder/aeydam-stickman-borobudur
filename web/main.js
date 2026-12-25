@@ -3,6 +3,7 @@ import * as T from './toon.js';
 import * as P from './paint.js';
 import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt } from './story.js';
 import { GLTFLoader } from './lib/GLTFLoader.js';
+import { mergeGeometries } from './utils/BufferGeometryUtils.js';
 // CC0 photo textures (Poly Haven) + Kenney GLB trees, loaded before ready
 const _tl = new THREE.TextureLoader();
 const photoTex = async (name, rx = 1, ry = 1) => { const t = await _tl.loadAsync('assets/tex/' + name + '.jpg');
@@ -90,7 +91,7 @@ sky.userData.sky = true; scene.add(sky);
 // ---------- lights ----------
 const hemi = new THREE.HemisphereLight('#ffffff', '#ffffff', 1); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffffff', 2); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 6;
+sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 6;
 scene.add(sun); scene.add(sun.target);
 scene.fog = new THREE.Fog('#ffffff', 40, 600);
 
@@ -175,16 +176,6 @@ for (let i = 0; i < 4; i++) {
   const w = 30 - i * 3.6;
   const rp = add(tbox(w - 1.2, 1.28, 0.22, 3.4), i % 2 ? M.relief2 : M.relief, 0, 0.82 + i * 1.5, w / 2 + 0.06, temple);
   rp.userData.baseY = rp.position.y; rp.userData.i = i; terraces.push(rp);
-}
-// diamond holes on stupas (dark inset diamonds)
-const holeMat = toon({ color: '#2e2a24' });
-for (const st of [...stupas]) {
-  if (st === mainStupa) continue;
-  for (let k = 0; k < 6; k++) {
-    const a = k * 1.05;
-    const h = add(box(0.16, 0.16, 0.06), holeMat, st.position.x + Math.sin(a) * 0.72, st.position.y + 0.62, st.position.z + Math.cos(a) * 0.72, temple, { cast: false });
-    h.rotation.y = a; h.rotation.z = Math.PI / 4; h.userData.baseY = h.position.y; h.userData.i = 6; stupas.push(h);
-  }
 }
 // stone plaza + slab path (fills empty foreground)
 const plaza = add(new THREE.PlaneGeometry(36, 21), toon({ map: texStone, color: '#d8d2c2' }), 0, 0.015, 6, world, { cast: false }); plaza.material.map = texStone.clone(); plaza.material.map.repeat.set(20, 13); plaza.material.map.needsUpdate = true;
@@ -294,15 +285,28 @@ const moundDetail = new THREE.Group(); world.add(moundDetail);
 const trees = [];
 const tree = (x, y, z, s, onMound) => {
   const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); world.add(g);
-  const trunk = add(new THREE.CylinderGeometry(0.15, 0.3, 3.6, 8), M.trunk, 0, 1.8, 0, g); trunk.rotation.z = 0.08;
-  for (let i = 0; i < 3; i++) { const br = add(new THREE.CylinderGeometry(0.05, 0.1, 1.7, 6), M.trunk, Math.cos(i * 2.1) * 0.55, 3.3, Math.sin(i * 2.1) * 0.55, g);
-    br.rotation.set(Math.sin(i * 2.1) * 0.8, 0, -Math.cos(i * 2.1) * 0.8); }
-  for (let i = 0; i < 6; i++) {
-    const fr = add(new THREE.ConeGeometry(0.32, 2.6, 5), i % 2 ? M.pine : M.cypress, Math.cos(i * 1.05) * 1.0, 3.7, Math.sin(i * 1.05) * 1.0, g);
-    fr.rotation.set(Math.sin(i * 1.05) * 1.15, 0, -Math.cos(i * 1.05) * 1.15);
-  }
+  const buckets = new Map();
+  const put = (geo, mat, px, py, pz, rx_ = 0, rz_ = 0, sy = 1) => {
+    const m4 = new THREE.Matrix4().compose(
+      new THREE.Vector3(px, py, pz),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(rx_, 0, rz_)),
+      new THREE.Vector3(1, sy, 1));
+    geo.applyMatrix4(m4);
+    if (!buckets.has(mat)) buckets.set(mat, []);
+    buckets.get(mat).push(geo);
+  };
+  put(new THREE.CylinderGeometry(0.15, 0.3, 3.6, 8), M.trunk, 0, 1.8, 0, 0, 0.08);
+  for (let i = 0; i < 3; i++)
+    put(new THREE.CylinderGeometry(0.05, 0.1, 1.7, 6), M.trunk, Math.cos(i * 2.1) * 0.55, 3.3, Math.sin(i * 2.1) * 0.55, Math.sin(i * 2.1) * 0.8, -Math.cos(i * 2.1) * 0.8);
+  for (let i = 0; i < 6; i++)
+    put(new THREE.ConeGeometry(0.32, 2.6, 5), i % 2 ? M.pine : M.cypress, Math.cos(i * 1.05) * 1.0, 3.7, Math.sin(i * 1.05) * 1.0, Math.sin(i * 1.05) * 1.15, -Math.cos(i * 1.05) * 1.15);
   const canopy = [M.bush, M.pine, M.cypress, M.pine, M.bush, M.cypress, M.pine];
-  for (let k = 0; k < 7; k++) { const cr = add(new THREE.SphereGeometry(0.85 - (k % 3) * 0.16, 10, 8), canopy[k], 0.2 + Math.cos(k * 1.35) * 0.72, 3.5 + (k % 3) * 0.34, Math.sin(k * 1.35) * 0.72, g); cr.scale.y = 0.8; }
+  for (let k = 0; k < 7; k++)
+    put(new THREE.SphereGeometry(0.85 - (k % 3) * 0.16, 10, 8), canopy[k], 0.2 + Math.cos(k * 1.35) * 0.72, 3.5 + (k % 3) * 0.34, Math.sin(k * 1.35) * 0.72, 0, 0, 0.8);
+  for (const [mat, geos] of buckets) {
+    const mesh = new THREE.Mesh(mergeGeometries(geos), mat);
+    mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh);
+  }
   g.userData = { baseS: s, onMound, baseY: y };
   trees.push(g); return g;
 };
@@ -416,7 +420,7 @@ class Card {
 const cards = []; const getCard = (i) => cards[i] || (cards[i] = new Card());
 
 // ---------- render targets & post ----------
-const rtColor = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType });
+const rtColor = new THREE.WebGLRenderTarget(W, H, { samples: 2, type: THREE.HalfFloatType });
 const rtNd = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
 const rtInk = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType });
 const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), fsGeo = new THREE.PlaneGeometry(2, 2);
@@ -428,7 +432,7 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
   float edgeAt(vec2 uv, float r){
     vec4 c = texture2D(nd, uv); if (dot(c.rgb,c.rgb) < .01) return 0.; float d = c.a; vec3 n = c.rgb*2.-1.;
     float e = 0.; float rr = r * clamp(7./d, .62, 1.25);
-    for (int i=0;i<16;i++){ float a = float(i)*.785398 + (i>7 ? .39 : 0.); float k = i>7 ? .5 : 1.;
+    for (int i=0;i<8;i++){ float a = float(i)*.785398; float k = 1.;
       vec2 o = vec2(cos(a), sin(a))*rr*k/res; vec4 s = texture2D(nd, uv+o);
       float ds = s.a; bool card = dot(s.rgb,s.rgb) < .01;
       if (card && ds > 0.) continue;            // character cards: never outlined by the world ink
@@ -457,7 +461,7 @@ const dofScene = fs(new THREE.ShaderMaterial({ uniforms: dofU, vertexShader: `va
     float c0 = coc(vUv);
     if (cinf < .5 || c0 < .6) { gl_FragColor = linearToOutputTexel(vec4(texture2D(src, vUv).rgb, 1.)); return; }
     vec3 acc = vec3(0.); float wsum = 0.;
-    for (int i=0;i<48;i++){ float fi = float(i); float r = sqrt((fi+.5)/48.); float a = fi*2.39996;
+    for (int i=0;i<24;i++){ float fi = float(i); float r = sqrt((fi+.5)/24.); float a = fi*2.39996;
       vec2 o = vec2(cos(a), sin(a))*r*c0/res; float cs = coc(vUv+o);
       float w = smoothstep(r*c0-1.5, r*c0+.5, cs + .5);
       acc += texture2D(src, vUv+o).rgb*w; wsum += w; }
