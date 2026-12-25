@@ -154,26 +154,46 @@ export function radial(col = '0,0,0', a = 0.55) {
 }
 
 export function relief(seed = 41) {
-  const [c, g] = cv(512, 256), r = rng(seed);
-  g.fillStyle = '#5d564c'; g.fillRect(0, 0, 512, 256);
+  const [c, g] = cv(1024, 512), r = rng(seed);
+  g.fillStyle = '#6b6254'; g.fillRect(0, 0, 1024, 512);
   for (let panel = 0; panel < 4; panel++) {
-    const x = panel * 128;
-    g.fillStyle = hsl(34, 10, 52 + r() * 8); g.fillRect(x + 4, 6, 120, 244);
-    g.strokeStyle = 'rgba(30,26,20,.85)'; g.lineWidth = 5; g.strokeRect(x + 10, 12, 108, 232);
-    g.strokeStyle = 'rgba(255,250,235,.28)'; g.lineWidth = 2; g.strokeRect(x + 16, 18, 96, 220);
-    // carved figure: halo, head, seated body, lotus base
-    const cx = x + 64;
-    g.strokeStyle = 'rgba(35,30,24,.9)'; g.lineWidth = 4;
-    g.beginPath(); g.arc(cx, 78, 34, 0, 7); g.stroke();
-    g.fillStyle = hsl(34, 12, 44); g.beginPath(); g.arc(cx, 78, 17, 0, 7); g.fill(); g.stroke();
-    g.beginPath(); g.moveTo(cx - 30, 190); g.quadraticCurveTo(cx - 26, 118, cx, 104);
-    g.quadraticCurveTo(cx + 26, 118, cx + 30, 190); g.closePath();
-    g.fillStyle = hsl(34, 12, 47); g.fill(); g.stroke();
-    g.beginPath(); g.moveTo(cx - 38, 196); g.quadraticCurveTo(cx, 176, cx + 38, 196);
-    g.quadraticCurveTo(cx, 216, cx - 38, 196); g.fillStyle = hsl(34, 14, 42); g.fill(); g.stroke();
-    for (let k = 0; k < 26; k++) { g.fillStyle = hsl(34, 10, 36 + r() * 26, .55);
-      g.beginPath(); g.ellipse(x + 8 + r() * 112, 10 + r() * 236, 2 + r() * 6, 1 + r() * 3, r() * 3, 0, 7); g.fill(); }
-    g.fillStyle = 'rgba(25,21,16,.9)'; g.fillRect(x, 0, 4, 256);
+    const x = panel * 256, hue = 30 + r() * 14, lig = 57 + r() * 10;
+    g.fillStyle = hsl(hue, 13, lig); g.fillRect(x + 6, 10, 244, 492);
+    // stone block seams + weathering streaks
+    for (let yy = 74; yy < 512; yy += 64) { g.fillStyle = 'rgba(28,24,18,.55)'; g.fillRect(x + 6, yy, 244, 4); }
+    for (let k = 0; k < 22; k++) { g.strokeStyle = `rgba(40,36,28,${.12 + r() * .2})`; g.lineWidth = 2 + r() * 5;
+      const sx = x + 14 + r() * 228; g.beginPath(); g.moveTo(sx, 12); g.lineTo(sx + r() * 16 - 8, 500); g.stroke(); }
+    g.strokeStyle = 'rgba(28,24,18,.9)'; g.lineWidth = 8; g.strokeRect(x + 18, 24, 220, 464);
+    g.strokeStyle = 'rgba(255,248,225,.35)'; g.lineWidth = 3; g.strokeRect(x + 30, 36, 196, 440);
+    const cx = x + 128;
+    g.strokeStyle = 'rgba(32,28,22,.92)'; g.lineWidth = 7;
+    if (panel % 2 === 0) { // seated figure with halo + lotus
+      g.beginPath(); g.arc(cx, 150, 66, 0, 7); g.stroke();
+      g.beginPath(); g.arc(cx, 150, 48, 0, 7); g.stroke();
+      g.fillStyle = hsl(hue, 15, lig - 9); g.beginPath(); g.arc(cx, 150, 32, 0, 7); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(cx - 58, 380); g.quadraticCurveTo(cx - 50, 232, cx, 202);
+      g.quadraticCurveTo(cx + 50, 232, cx + 58, 380); g.closePath();
+      g.fillStyle = hsl(hue, 15, lig - 5); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(cx - 44, 300); g.quadraticCurveTo(cx, 338, cx + 44, 300); g.stroke();
+      g.beginPath(); g.moveTo(cx - 76, 398); g.quadraticCurveTo(cx, 356, cx + 76, 398);
+      g.quadraticCurveTo(cx, 442, cx - 76, 398); g.fillStyle = hsl(hue, 17, lig - 12); g.fill(); g.stroke();
+      for (let pt = -2; pt <= 2; pt++) { g.beginPath(); g.ellipse(cx + pt * 34, 408, 17, 24, pt * 0.35, 0, 7); g.stroke(); }
+    } else { // standing figure under carved tree + birds
+      g.beginPath(); g.moveTo(cx - 70, 440); g.quadraticCurveTo(cx - 58, 250, cx - 30, 150); g.stroke();
+      g.beginPath(); g.moveTo(cx + 70, 440); g.quadraticCurveTo(cx + 58, 250, cx + 30, 150); g.stroke();
+      for (let k = 0; k < 16; k++) { g.fillStyle = hsl(95 + r() * 25, 32, 34 + r() * 16, .8);
+        g.beginPath(); g.ellipse(cx + (r() - 0.5) * 170, 74 + r() * 92, 17 + r() * 20, 11 + r() * 12, r() * 3, 0, 7); g.fill(); g.stroke(); }
+      g.fillStyle = hsl(hue, 15, lig - 9); g.beginPath(); g.arc(cx, 205, 30, 0, 7); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(cx - 42, 430); g.quadraticCurveTo(cx - 36, 280, cx, 252);
+      g.quadraticCurveTo(cx + 36, 280, cx + 42, 430); g.closePath();
+      g.fillStyle = hsl(hue, 15, lig - 5); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(cx - 40, 320); g.quadraticCurveTo(cx, 352, cx + 40, 320); g.stroke();
+      for (const bx of [-72, 66]) { g.beginPath(); g.moveTo(cx + bx - 18, 128); g.quadraticCurveTo(cx + bx, 112, cx + bx + 18, 128); g.stroke(); }
+    }
+    for (let k = 0; k < 90; k++) { const moss = r() < 0.3;
+      g.fillStyle = moss ? hsl(92 + r() * 28, 42, 28 + r() * 18, .75) : hsl(hue, 12, 34 + r() * 34, .5);
+      g.beginPath(); g.ellipse(x + 12 + r() * 232, 16 + r() * 480, 2 + r() * 9, 1 + r() * 5, r() * 3, 0, 7); g.fill(); }
+    g.fillStyle = 'rgba(22,19,15,.95)'; g.fillRect(x, 0, 7, 512);
   }
   return c;
 }

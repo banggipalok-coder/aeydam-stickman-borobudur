@@ -21,8 +21,8 @@ const lerp3 = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const ramp = (f, a, b) => clamp((f - a) / (b - a));
 
 export const LIGHTS = {
-  day: { az: 130, el: 48, sky: '#c4d6f2', ground: '#7a7a52', hemi: 0.82, sun: '#fff1dc', sunI: 3.1, fog: '#c9d9ec', fogNear: 30, fogFar: 185,
-    skyTop: '#3f80d4', skyHor: '#c3daf2', sat: 1.1, waterDeep: '#2c6c8c', waterShal: '#5aaec4', glint: '#effaff', vig: 0.2, shadowExt: 24 },
+  day: { az: 128, el: 52, sky: '#cfe2f6', ground: '#6d7a44', hemi: 0.96, sun: '#fff3da', sunI: 3.45, fog: '#cfe0ee', fogNear: 48, fogFar: 300,
+    skyTop: '#2f74c8', skyHor: '#d7e9f6', sat: 1.2, sunDisc: '#fff6d8', sunSize: 0.0028, waterDeep: '#2c6c8c', waterShal: '#5aaec4', glint: '#effaff', vig: 0.2, shadowExt: 24 },
   golden: { az: 20, el: 14, sky: '#9a90c8', ground: '#6a4c40', hemi: 0.72, sun: '#ffc98f', sunI: 3.0, fog: '#e8c39a', fogNear: 40, fogFar: 400,
     skyTop: '#5f6fae', skyHor: '#f2c184', sunDisc: '#fff0c8', sunSize: 0.0035, sat: 1.04, gain: '#fff6ea', waterDeep: '#3d5a86', waterShal: '#d99a6e',
     glint: '#ffe2a8', vig: 0.26, shadowExt: 24 },
@@ -32,22 +32,27 @@ export const lightFor = (S, f) => ({ ...LIGHTS[S.light] });
 // Temple centre at origin; characters foreground z ~ 14-20, camera z > 20 looking -z.
 const CAMS = {
   hook: [
-    { f: 0, pos: [0.3, 1.9, 20.9], look: [-0.2, 1.85, 11], fov: 40 },
-    { f: 52, pos: [0.5, 2.0, 21.3], look: [-0.2, 1.9, 11], fov: 40 },
-    { f: 118, pos: [1.3, 3.3, 25.2], look: [-0.3, 2.4, 6], fov: 44 },
-    { f: 160, pos: [1.7, 3.6, 25.8], look: [-0.2, 2.5, 5], fov: 43 },
+    { f: 0, pos: [0.55, 2.1, 20.6], look: [-0.1, 2.0, 12], fov: 39 },
+    { f: 53, pos: [0.75, 2.2, 21.0], look: [-0.1, 2.0, 12], fov: 39 },
+    { f: 54, pos: [2.6, 4.6, 27.5], look: [-0.4, 2.8, 4], fov: 46 },
+    { f: 118, pos: [1.5, 3.5, 25.6], look: [-0.3, 2.5, 5], fov: 44 },
+    { f: 160, pos: [1.8, 3.7, 26.0], look: [-0.2, 2.6, 5], fov: 43 },
   ],
   build: [
-    { f: 161, pos: [-3.4, 2.2, 23.8], look: [0, 2.0, 9], fov: 43 },
-    { f: 238, pos: [-8, 6.2, 27], look: [0, 2.3, 2], fov: 46 },
-    { f: 318, pos: [7, 8.6, 26.5], look: [0, 3.4, 0], fov: 45 },
-    { f: 377, pos: [5.0, 5.2, 25.6], look: [0, 4.0, 0], fov: 43 },
+    { f: 161, pos: [-2.6, 2.1, 21.8], look: [-0.6, 1.9, 11], fov: 41 },
+    { f: 205, pos: [-3.2, 2.5, 22.6], look: [-0.4, 2.0, 10], fov: 42 },
+    { f: 206, pos: [-9.5, 9.5, 27], look: [0, 1.6, 2], fov: 46 },
+    { f: 292, pos: [8, 9, 26.5], look: [0, 2.4, 1], fov: 45 },
+    { f: 293, pos: [4.6, 4.8, 24.8], look: [0, 3.8, 2], fov: 43 },
+    { f: 377, pos: [5.2, 5.4, 25.8], look: [0, 4.2, 0], fov: 43 },
   ],
   relief: [
-    { f: 378, pos: [0.4, 2.3, 24.2], look: [0, 3.0, 5], fov: 42 },
-    { f: 478, pos: [0.5, 3.6, 24.4], look: [0, 4.0, 2], fov: 42 },
-    { f: 560, pos: [0.6, 4.5, 24.4], look: [0, 4.6, 0], fov: 41, roll: -2 },
-    { f: 599, pos: [0.5, 4.7, 24.0], look: [0, 4.7, 0], fov: 40, roll: -2 },
+    { f: 378, pos: [0.2, 2.2, 22.4], look: [0.1, 2.8, 8], fov: 41 },
+    { f: 462, pos: [0.35, 3.2, 22.8], look: [0.1, 3.7, 5], fov: 41 },
+    { f: 463, pos: [-4.8, 5.8, 25.5], look: [0, 4.4, 1], fov: 44, roll: -2 },
+    { f: 545, pos: [3.8, 6.2, 26], look: [0, 4.8, 0], fov: 43, roll: 2 },
+    { f: 546, pos: [0.45, 4.3, 22.6], look: [0.1, 4.5, 6], fov: 40 },
+    { f: 599, pos: [0.5, 4.55, 22.2], look: [0.1, 4.65, 6], fov: 40, roll: -2 },
   ],
   abandon: [
     { f: 600, pos: [6.2, 3.0, 21.5], look: [0, 3, 5], fov: 42 },
@@ -106,7 +111,7 @@ export const camAt = (f) => {
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 export const dofAt = (f) => {
   const S = shotAt(f), C = camAt(f);
-  if (['hook', 'locals', 'raffles'].includes(S.id) && f < S.a + 90) return { focus: dist(C.pos, [0.5, 1.6, 15]), cinf: 9 };
+  if (['hook', 'locals', 'raffles', 'relief'].includes(S.id)) return { focus: dist(C.pos, [0.2, 2.2, 14.5]), cinf: 7 };
   return { focus: dist(C.pos, [0, 5, 0]), cinf: 4 };
 };
 
@@ -153,7 +158,7 @@ export const actorsAt = (f, T) => {
       // Reactions land just before words: hilang~81, terkubur~89, bukit~132.
       const cheek = f >= 78 && f < 104;
       hero({
-        expr: f < 104 ? 'shock' : 'grin',
+        expr: f < 46 ? 'shock' : f < 76 ? 'suspicious' : f < 104 ? 'shock' : f < 128 ? 'calm' : 'smug',
         R: cheek ? 'cheek' : 'point', L: cheek ? 'cheek' : (f >= 128 ? 'wave' : 'hang'),
         gest: cheek ? q(pulse(f, 76, 14), 3) : q(Math.max(pulse(f, -4, 18), f >= 128 ? gestAt(f, 44, 1) : 1), 3),
         wavePh: q((f % 30) / 30, 2), look: 0.55,
@@ -161,7 +166,7 @@ export const actorsAt = (f, T) => {
         headTilt: q(Math.sin(f * 0.11 + 1) * 4.5 + (cheek ? 3 : -2), 1),
         squash: q(breathe(f, 1) + springSq(f, 0, 0.06) + springSq(f, 78, 0.08), 3),
         bob: q(idle(f, 1) + Math.abs(Math.sin(f * 0.16)) * 0.008, 3),
-      }, [-0.38, 0, 15.4], { s: 0.88 });
+      }, [-0.15, 0, 15.4], { s: 0.94 });
       break;
     }
     case 'build': {
@@ -172,7 +177,7 @@ export const actorsAt = (f, T) => {
         const lane = [-3.0, 0.1, 3.1][i], z = 17.2 - (go ? t : 1 - t) * 6.4;
         const travelled = go ? t * 6.4 : 6.4 + t * 6.4;
         worker(11 + i, ['#b8642f', '#7a4a8c', '#477f83'][i],
-          { expr: go ? 'stern' : 'grin', step: q((travelled / 1.15 + i * 0.37) % 1, 3), facing: lane < 0 ? 1 : -1,
+          { expr: go ? (i === 1 ? 'tired' : 'annoyed') : 'grin', step: q((travelled / 1.15 + i * 0.37) % 1, 3), facing: lane < 0 ? 1 : -1,
             L: go ? 'lift' : 'hang', R: go ? 'lift' : 'hang', gest: go ? 1 : 0.9,
             carry: go, carryTilt: q(Math.sin(f * 0.32 + i * 2) * 4.5, 1),
             tilt: q(Math.sin(f * 0.30 + i) * 3.2, 1), headTilt: q(Math.sin(f * 0.21 + i * 2) * 4, 1),
@@ -183,7 +188,7 @@ export const actorsAt = (f, T) => {
       // foreman foreground-left directs; celebrates on "tanpa semen sama sekali" (~310-362)
       const celeb = f >= 346;
       worker(14, '#347dc3', {
-        expr: celeb ? 'laugh' : 'stern', R: celeb ? 'up' : 'point', L: celeb ? 'up' : 'hip',
+        expr: celeb ? 'laugh' : f > 300 ? 'angry' : 'suspicious', R: celeb ? 'up' : 'point', L: celeb ? 'up' : 'hip',
         gest: celeb ? q(pulse(f, 344, 16), 3) : gestAt(f, 46, 3), look: 0.5,
         tilt: q(Math.sin(f * 0.10) * 3, 1), headTilt: q(Math.sin(f * 0.13) * 5, 1),
         squash: q(breathe(f, 4) + springSq(f, 346, 0.08), 3),
@@ -197,7 +202,7 @@ export const actorsAt = (f, T) => {
       const climb = smooth(ramp(f, 392, 540));
       const point = f >= 474 && f < 520, celeb = f >= 520;
       hero({
-        expr: celeb ? 'laugh' : 'grin',
+        expr: celeb ? 'laugh' : point ? 'shock' : 'calm',
         R: celeb ? 'wave' : point ? 'point' : 'hang', L: celeb ? 'up' : 'hang',
         gest: celeb ? q(Math.max(pulse(f, 518, 16), gestAt(f, 48, 2)), 3) : point ? q(pulse(f, 472, 14), 3) : 0.9,
         wavePh: q((f % 28) / 28, 2), look: point ? 0.6 : 0.2,
@@ -205,16 +210,16 @@ export const actorsAt = (f, T) => {
         tilt: q(Math.sin(f * 0.10 + 1) * 3, 1), headTilt: q(Math.sin(f * 0.12) * 5, 1),
         squash: q(breathe(f, 1) + springSq(f, 520, 0.07), 3),
         bob: q(idle(f, 1) + (celeb ? Math.abs(Math.sin(f * 0.20)) * 0.018 : 0), 3),
-      }, [-0.52 + climb * 0.4, climb * 1.15, 15.2 - climb * 1.1], { s: 0.92 });
+      }, [-0.62 + climb * 0.4, climb * 1.15, 15.0 - climb * 1.1], { s: 1.08 });
       out.push(R(T, 'civB', {
-        seed: 23, color: '#d8a33b', expr: celeb ? 'laugh' : f >= 474 ? 'shock' : 'grin',
+        seed: 23, color: '#d8a33b', expr: celeb ? 'laugh' : f >= 500 ? 'dizzy' : f >= 474 ? 'shock' : 'calm',
         R: celeb ? 'wave' : f >= 474 ? 'cheek' : 'hang', L: f >= 474 && !celeb ? 'cheek' : 'hang',
         gest: q(Math.max(pulse(f, 472, 14), celeb ? gestAt(f, 52, 5) : 0.9), 3),
         wavePh: q(((f + 9) % 30) / 30, 2), look: -0.4, blink: blinkAt(f, 23),
         step: f < 545 ? q(((f - 386) / 23) % 1, 3) : 0,
         tilt: q(Math.sin(f * 0.09 + 3) * 3, 1), headTilt: q(Math.sin(f * 0.11 + 2) * 5, 1),
         bob: idle(f, 6), squash: breathe(f, 6),
-      }, [0.98 - climb * 0.3, Math.max(0, climb * 1.15 - 0.55), 15.9 - climb * 1.1], { tint, s: 0.88 }));
+      }, [1.08 - climb * 0.3, Math.max(0, climb * 1.15 - 0.55), 15.7 - climb * 1.1], { tint, s: 1.02 }));
       break;
     }
     case 'abandon': {
@@ -268,10 +273,10 @@ export const actorsAt = (f, T) => {
 const FX = (key, draw, pos, s, extra = {}) => ({ key, draw, x: pos[0], y: pos[1], z: pos[2], s, blob: false, shadow: false, order: 5, ...extra });
 export const fxAt = (f, T) => {
   const S = shotAt(f), out = [];
-  for (let i = 0; i < 16; i++) { // drifting leaves / dust motes, always alive
-    const t = ((f * 0.004) + i / 16) % 1;
+  for (let i = 0; i < 30; i++) { // drifting leaves / dust motes, always alive
+    const t = ((f * 0.004) + i / 30) % 1;
     out.push(FX('leaf' + i % 3, (p) => T.fxLeaf(p, i % 2 ? '#7fae4c' : '#c9b458'),
-      [-9 + i * 2 + Math.sin(f * 0.05 + i * 2.1) * 1.4, 6.5 - t * 6, 9 + (i % 4) * 2.2], 0.16,
+      [-11 + i * 1.5 + Math.sin(f * 0.05 + i * 2.1) * 1.4, 7.5 - t * 7, 8 + (i % 5) * 2.4], 0.2,
       { roll: q(t * 9 + i, 1), alpha: 0.85 }));
   }
   if (['dig', 'reveal', 'build', 'unesco'].includes(S.id)) {

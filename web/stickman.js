@@ -35,8 +35,12 @@ const srrect = (g, x, y, w, h, r, fill, sw = 11) => {
 function drawFace(g, expr, look = 0, blink = false) {
   const lx = 236 + look * 9, rx = 364 + look * 9, eyeY = 252;
   g.lineCap = 'round';
-  if (expr === 'angry' || expr === 'stern' || expr === 'stubborn') {
-    line(g, [[196, 192], [262, 216]], 14); line(g, [[404, 192], [338, 216]], 14);
+  if (expr === 'angry' || expr === 'stern' || expr === 'stubborn' || expr === 'annoyed' || expr === 'suspicious') {
+    line(g, [[192, 186], [266, 222]], 16); line(g, [[408, 186], [334, 222]], 16);
+  } else if (expr === 'smug') {
+    line(g, [[200, 196], [266, 188]], 12); line(g, [[400, 196], [334, 188]], 12);
+  } else if (expr === 'tired') {
+    line(g, [[202, 206], [264, 214]], 11); line(g, [[398, 206], [336, 214]], 11);
   } else if (expr === 'sad' || expr === 'nervous') {
     line(g, [[200, 214], [258, 192]], 12); line(g, [[400, 214], [342, 192]], 12);
   } else if (expr === 'shock') {
@@ -45,13 +49,39 @@ function drawFace(g, expr, look = 0, blink = false) {
     line(g, [[200, 202], [234, 190], [266, 196]], 12);
     line(g, [[400, 202], [366, 190], [334, 196]], 12);
   }
-  if (blink || expr === 'sleep' || expr === 'snore') {
+  if (expr === 'smug') { // sunglasses, cocky grin below
+    g.fillStyle = '#14100f';
+    for (const ex of [lx, rx]) { g.beginPath(); g.roundRect(ex - 52, eyeY - 34, 104, 62, 26); g.fill(); }
+    line(g, [[lx + 48, eyeY - 18], [rx - 48, eyeY - 18]], 13);
+    line(g, [[lx - 50, eyeY - 22], [lx - 92, eyeY - 34]], 11); line(g, [[rx + 50, eyeY - 22], [rx + 92, eyeY - 34]], 11);
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 9;
+    for (const ex of [lx, rx]) { g.beginPath(); g.moveTo(ex - 30, eyeY + 16); g.lineTo(ex + 6, eyeY - 22); g.stroke(); }
+  } else if (expr === 'dizzy') { // spiral eyes
+    for (const ex of [lx, rx]) { g.strokeStyle = SINK; g.lineWidth = 9; g.beginPath();
+      for (let a = 0; a < Math.PI * 5.2; a += 0.35) { const rr = 3 + a * 4.6, px = ex + Math.cos(a) * rr, py = eyeY + Math.sin(a) * rr * 0.82;
+        a === 0 ? g.moveTo(px, py) : g.lineTo(px, py); } g.stroke(); }
+  } else if (blink || expr === 'sleep' || expr === 'snore') {
     line(g, [[208, eyeY], [264, eyeY]], 12); line(g, [[336, eyeY], [392, eyeY]], 12);
+  } else if (expr === 'suspicious' || expr === 'annoyed') { // squint slits, side glance
+    for (const ex of [lx, rx]) { ell(g, ex, eyeY, 30, 11, '#fff', 9); ell(g, ex + look * 14 + 8, eyeY, 10, 10, '#0a0a0a'); }
+  } else if (expr === 'tired') { // half-closed heavy lids + bags
+    for (const ex of [lx, rx]) { ell(g, ex, eyeY + 8, 24, 20, '#0a0a0a');
+      g.fillStyle = SWHITE; g.fillRect(ex - 30, eyeY - 34, 60, 30);
+      line(g, [[ex - 30, eyeY - 4], [ex + 30, eyeY - 4]], 11);
+      g.strokeStyle = 'rgba(23,19,22,.45)'; g.lineWidth = 6;
+      g.beginPath(); g.moveTo(ex - 24, eyeY + 38); g.quadraticCurveTo(ex, eyeY + 50, ex + 24, eyeY + 38); g.stroke(); }
   } else {
-    const s = expr === 'shock' ? 1.22 : 1;
+    const s = expr === 'shock' ? 1.3 : 1;
     for (const ex of [lx, rx]) {
-      ell(g, ex, eyeY, 21 * s, 32 * s, '#0a0a0a');
-      ell(g, ex - 6, eyeY - 11, 4.5, 4.5, '#fff'); // one tiny catchlight, not sparkle-cute
+      if (expr === 'angry') { // glowing eyes
+        const gr = g.createRadialGradient(ex, eyeY, 2, ex, eyeY, 52);
+        gr.addColorStop(0, 'rgba(255,90,40,.95)'); gr.addColorStop(0.45, 'rgba(255,60,30,.45)'); gr.addColorStop(1, 'rgba(255,60,30,0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(ex, eyeY, 52, 0, 7); g.fill();
+        ell(g, ex, eyeY, 17, 27, '#ff5a28'); ell(g, ex, eyeY, 7, 15, '#fff2c8');
+      } else {
+        ell(g, ex, eyeY, 21 * s, 32 * s, '#0a0a0a');
+        ell(g, ex - 6, eyeY - 11, 4.5, 4.5, '#fff');
+      }
     }
   }
   g.strokeStyle = SINK; g.fillStyle = '#2a1214'; g.lineWidth = 11; g.lineCap = 'round';
@@ -67,6 +97,12 @@ function drawFace(g, expr, look = 0, blink = false) {
     g.fillStyle = '#fff'; g.beginPath(); g.roundRect(258, 338, 84, 30, 8); g.fill(); g.stroke();
     line(g, [[286, 338], [286, 368]], 6); line(g, [[314, 338], [314, 368]], 6);
   } else if (expr === 'nervous') { g.moveTo(264, 362); g.quadraticCurveTo(282, 346, 300, 362); g.quadraticCurveTo(318, 378, 336, 362); g.stroke(); }
+  else if (expr === 'annoyed' || expr === 'suspicious') { g.moveTo(252, 356); g.lineTo(348, 350); g.stroke(); }
+  else if (expr === 'smug') { g.moveTo(240, 338); g.quadraticCurveTo(316, 396, 366, 326); g.stroke();
+    line(g, [[348, 330], [366, 326]], 11); }
+  else if (expr === 'dizzy') { g.moveTo(256, 360); g.quadraticCurveTo(278, 338, 300, 360); g.quadraticCurveTo(322, 382, 344, 360); g.stroke(); }
+  else if (expr === 'tired') { g.ellipse(300, 356, 20, 26, 0, 0, Math.PI * 2); g.fill(); }
+  else if (expr === 'calm') { g.moveTo(258, 340); g.quadraticCurveTo(300, 374, 342, 340); g.stroke(); }
   else { g.moveTo(242, 334); g.quadraticCurveTo(300, 392, 358, 334); g.stroke(); }
 }
 
