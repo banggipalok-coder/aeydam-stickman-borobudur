@@ -38,14 +38,15 @@ const CAMS = {
     { f: 160, pos: [8, 5.7, 27.5], look: [0, 3.6, 2], fov: 43 },
   ],
   build: [
-    { f: 161, pos: [-7.5, 4.2, 25], look: [0, 2.6, 3], fov: 44 },
-    { f: 302, pos: [-5.8, 4.8, 23.5], look: [0, 3.4, 2], fov: 43 },
-    { f: 377, pos: [-6.6, 6.8, 22.5], look: [0, 4.4, 1], fov: 41 },
+    { f: 161, pos: [-7.5, 3.4, 26], look: [0, 2.0, 5], fov: 45 },
+    { f: 250, pos: [-13, 10, 29], look: [0, 2.8, 2], fov: 46 },
+    { f: 330, pos: [9, 11.5, 27], look: [0, 3.6, 0], fov: 45 },
+    { f: 377, pos: [6.5, 6.8, 24.5], look: [0, 4.2, 0], fov: 43 },
   ],
   relief: [
-    { f: 378, pos: [4.6, 3.0, 20.5], look: [0, 3.2, 7], fov: 41 },
-    { f: 500, pos: [3.0, 5.6, 20], look: [0, 5.6, 2], fov: 41 },
-    { f: 581, pos: [2.8, 6, 20.5], look: [0, 6, 0], fov: 40 },
+    { f: 378, pos: [5.2, 3.4, 23.5], look: [0, 3.2, 5], fov: 42 },
+    { f: 500, pos: [3.6, 5.8, 23], look: [0, 5.2, 2], fov: 42 },
+    { f: 581, pos: [3.4, 6.2, 23.5], look: [0, 5.6, 0], fov: 41 },
   ],
   abandon: [
     { f: 582, pos: [6.2, 3.0, 21.5], look: [0, 3, 5], fov: 42 },
@@ -140,6 +141,7 @@ export const worldAt = (f) => {
 const blinkAt = (f, seed) => { const per = 38 + (seed * 17) % 31, ph = (f + seed * 13) % per; return ph < 2 ? 0.5 : ph < 4 ? 1 : 0; };
 const R = (T, who, o, pos, extra = {}) => ({ key: who + JSON.stringify(o), draw: (p) => T.stickmanFront(p, { ...o, role: who }), x: pos[0], y: pos[1], z: pos[2], ground: pos[1], ...extra });
 const q = (x, n = 2) => Math.round(x * 10 ** n) / 10 ** n;
+const gestAt = (f, period, seed = 0) => { const t = ((f + seed * 11) % period) / period; return q(t < 0.35 ? smooth(t / 0.35) : t < 0.7 ? 1 : 1 - smooth((t - 0.7) / 0.3), 3); };
 const idle = (f, seed) => q(Math.sin(f * 0.16 + seed) * 0.022 + Math.abs(Math.sin(f * 0.08 + seed)) * 0.012, 3);
 
 export const actorsAt = (f, T) => {
@@ -149,18 +151,26 @@ export const actorsAt = (f, T) => {
   const worker = (seed, color, o, pos) => out.push(R(T, 'workA', { seed, color, blink: blinkAt(f, seed), bob: idle(f, seed), ...o }, pos, { tint }));
   switch (S.id) {
     case 'hook':
-      hero({ expr: f < 80 ? 'shock' : 'grin', R: f % 60 < 38 ? 'point' : 'up', L: f % 60 < 38 ? 'hang' : 'wave', look: -0.4, headTilt: q(Math.sin(f * 0.14) * 4, 1), tilt: q(Math.sin(f * 0.1) * 3, 1) }, [1.3, 0, 14.2], { s: 0.82 });
+      hero({ expr: f < 80 ? 'shock' : 'grin', R: f % 60 < 38 ? 'point' : 'up', L: f % 60 < 38 ? 'hang' : 'wave', gest: gestAt(f, 60, 1), look: -0.4, headTilt: q(Math.sin(f * 0.14) * 5, 1), tilt: q(Math.sin(f * 0.1) * 3.5, 1) }, [1.3, 0, 14.2], { s: 0.82 });
       break;
     case 'build': {
-      const w = q((f % 24) / 24);
-      worker(11, '#b8642f', { expr: 'neutral', step: w, facing: 1, L: 'lift', R: 'lift' }, [-4.2 + (f - 161) * 0.02, 0, 13.2]);
-      worker(12, '#7a4a8c', { expr: 'grin', step: q(((f + 8) % 24) / 24), facing: -1, L: 'lift', R: 'lift' }, [4.2 - (f - 161) * 0.018, 0, 12.8]);
-      worker(13, '#347dc3', { expr: 'neutral', R: 'point', look: 0.4 }, [0, 0, 14.2]);
+      // carriers loop: haul a stone block toward the temple, return empty — cause and effect
+      for (let i = 0; i < 3; i++) {
+        const cyc = ((f - 161 + i * 72) % 216) / 216; // 0..1 round trip
+        const go = cyc < 0.5, t = go ? cyc * 2 : (cyc - 0.5) * 2;
+        const lane = [-3.4, 0.4, 3.8][i], z = 17.5 - (go ? t : 1 - t) * 6.5;
+        worker(11 + i, ['#b8642f', '#7a4a8c', '#477f83'][i],
+          { expr: go ? 'stern' : 'grin', step: q(((f + i * 8) % 22) / 22), facing: lane < 0 ? 1 : -1,
+            L: 'lift', R: 'lift', gest: go ? 1 : 0.35, carry: go, carryTilt: q(Math.sin(f * 0.3 + i * 2) * 4, 1),
+            tilt: q(Math.sin(f * 0.28 + i) * 2.5, 1), headTilt: q(Math.sin(f * 0.2 + i * 2) * 4, 1) },
+          [lane + Math.sin(f * 0.05 + i) * 0.3, 0, z]);
+      }
+      worker(14, '#347dc3', { expr: 'stern', R: 'point', L: 'hip', gest: gestAt(f, 48, 3), look: 0.4, headTilt: q(Math.sin(f * 0.12) * 4, 1) }, [-1.6, 0, 15.2]);
       break;
     }
     case 'relief': {
       const climb = smooth(ramp(f, 395, 571));
-      hero({ expr: 'grin', step: q((f % 24) / 24), facing: 1, R: 'point' }, [-1.5 + climb * 1.5, climb * 4.2, 9 - climb * 4.5]);
+      hero({ expr: 'grin', step: q((f % 22) / 22), facing: 1, R: 'point', gest: gestAt(f, 54, 2), headTilt: q(Math.sin(f * 0.13) * 5, 1) }, [-1.5 + climb * 1.5, climb * 4.2, 9 - climb * 4.5]);
       worker(15, '#d8a33b', { expr: 'neutral', step: q(((f + 9) % 24) / 24), facing: 1 }, [-3 + climb * 1.5, Math.max(0, climb * 4.2 - 0.9), 9.5 - climb * 4.5]);
       break;
     }

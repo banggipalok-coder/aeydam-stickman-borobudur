@@ -85,10 +85,13 @@ const ARM_POSES = {
   thumb: [[90, 55], [130, 20]], spear: [[55, 80], [65, 155]],
   shield: [[45, 100], [25, 185]], cross: [[-50, 85], [75, 95]]
 };
-function drawArm(g, side, pose, shoulderY, bob) {
-  const baseX = 300 + side * 105, baseY = shoulderY + bob;
-  const p = ARM_POSES[pose] || ARM_POSES.hang;
-  const pts = [[baseX, baseY], [baseX + side * p[0][0], baseY + p[0][1]], [baseX + side * p[1][0], baseY + p[1][1]]];
+function drawArm(g, side, pose, shoulderY, bob, amt = 1, wide = 105) {
+  const baseX = 300 + side * wide, baseY = shoulderY + bob;
+  const p = ARM_POSES[pose] || ARM_POSES.hang, h = ARM_POSES.hang;
+  const mix = (a, b) => a + (b - a) * amt;
+  const pts = [[baseX, baseY],
+    [baseX + side * mix(h[0][0], p[0][0]), baseY + mix(h[0][1], p[0][1])],
+    [baseX + side * mix(h[1][0], p[1][0]), baseY + mix(h[1][1], p[1][1])]];
   stickPath(g, pts, 17);
   const handPose = pose === 'point' ? 'point' : (pose === 'shield' || pose === 'spear' ? 'fist' : 'open');
   drawGlove(g, pts[2][0], pts[2][1], pose === 'up' || pose === 'wave' ? -0.35 : 0, handPose);
@@ -125,6 +128,13 @@ function drawIdentity(g, role, bob) {
     g.beginPath(); g.moveTo(252, 430 + bob); g.lineTo(352, 640 + bob); g.stroke();
     g.fillStyle = '#f2c14e'; g.strokeStyle = STICK_INK; g.lineWidth = 6;
     g.beginPath(); g.arc(448, 300 + bob, 13, 0, 7); g.fill(); g.stroke();
+    // spiky centre-part fringe + red headband tails: hero silhouette
+    g.fillStyle = '#191411';
+    for (const [x, y, x2, y2] of [[180,150,150,60],[245,118,232,28],[312,112,330,24],[378,128,420,48]]) {
+      g.beginPath(); g.moveTo(x-34, y+bob); g.lineTo(x2, y2+bob); g.lineTo(x+36, y+bob); g.closePath(); g.fill(); g.stroke(); }
+    g.strokeStyle = '#c22f2f'; g.lineWidth = 16;
+    g.beginPath(); g.moveTo(150, 205 + bob); g.quadraticCurveTo(300, 150 + bob, 450, 205 + bob); g.stroke();
+    g.lineWidth = 13; g.beginPath(); g.moveTo(448, 205 + bob); g.quadraticCurveTo(505, 280 + bob, 478, 360 + bob); g.stroke();
   } else if (role === 'workA') {
     g.fillStyle = '#8a3b2e'; g.strokeStyle = STICK_INK; g.lineWidth = 10;
     g.beginPath(); g.arc(300, 222 + bob, 168, Math.PI * 1.04, Math.PI * 1.96);
@@ -133,6 +143,8 @@ function drawIdentity(g, role, bob) {
     for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(190 + i * 37, 128 + bob + Math.abs(i - 3) * 7, 7, 0, 7); g.fill(); }
     g.fillStyle = '#8a3b2e'; g.strokeStyle = STICK_INK;
     g.beginPath(); g.ellipse(452, 150 + bob, 34, 20, 0.6, 0, 7); g.fill(); g.stroke();
+    // thick moustache + beard shadow: worker silhouette
+    g.fillStyle = '#2a1c12'; g.beginPath(); g.ellipse(300, 372 + bob, 62, 17, 0, 0, Math.PI); g.fill();
     g.strokeStyle = '#5d3a1e'; g.lineWidth = 20;
     g.beginPath(); g.moveTo(248, 660 + bob); g.lineTo(354, 660 + bob); g.stroke();
   } else if (role === 'civB') {
@@ -141,6 +153,11 @@ function drawIdentity(g, role, bob) {
     g.quadraticCurveTo(300, 158 + bob, 136, 222 + bob); g.closePath(); g.fill(); g.stroke();
     g.beginPath(); g.arc(300, 52 + bob, 42, 0, 7); g.fill(); g.stroke();
     g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(300, 52 + bob, 12, 0, 7); g.fill();
+    // jasmine flower cluster on bun + long side hair
+    g.fillStyle = '#fff6e8'; g.strokeStyle = STICK_INK; g.lineWidth = 5;
+    for (const [x,y] of [[348,38],[372,58],[344,72]]) { g.beginPath(); g.arc(x, y+bob, 15, 0, 7); g.fill(); g.stroke(); }
+    g.fillStyle = '#241a14'; g.beginPath(); g.ellipse(148, 330 + bob, 30, 120, 0.12, 0, 7); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(452, 330 + bob, 30, 120, -0.12, 0, 7); g.fill(); g.stroke();
     g.strokeStyle = '#f2c14e'; g.lineWidth = 8;
     g.beginPath(); g.moveTo(252, 420 + bob); g.lineTo(300, 560 + bob); g.lineTo(348, 420 + bob); g.stroke();
   } else if (role === 'civC') {
@@ -148,6 +165,17 @@ function drawIdentity(g, role, bob) {
     g.beginPath(); g.moveTo(268, 400 + bob); g.lineTo(332, 400 + bob); g.lineTo(300, 500 + bob); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#f2c14e';
     for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(300, 540 + i * 55 + bob, 10, 0, 7); g.fill(); g.stroke(); }
+    // tall top hat + monocle + curled moustache: Raffles silhouette
+    g.fillStyle = '#1d2a47'; g.strokeStyle = STICK_INK; g.lineWidth = 11;
+    rounded(g, 212, -58 + bob, 176, 190, 14, '#1d2a47', STICK_INK, 11);
+    g.beginPath(); g.ellipse(300, 140 + bob, 205, 34, 0, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = '#c22f2f'; g.fillRect(212, 92 + bob, 176, 34);
+    g.strokeStyle = '#f2c14e'; g.lineWidth = 7;
+    g.beginPath(); g.arc(362, 258 + bob, 46, 0, 7); g.stroke();
+    g.beginPath(); g.moveTo(398, 292 + bob); g.quadraticCurveTo(440, 380 + bob, 415, 470 + bob); g.stroke();
+    g.fillStyle = '#3a2a1a';
+    g.beginPath(); g.ellipse(262, 366 + bob, 44, 14, -0.35, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(338, 366 + bob, 44, 14, 0.35, 0, 7); g.fill();
   }
 }
 export const stickmanFront = (p, opts = {}) => {
@@ -170,21 +198,33 @@ export const stickmanFront = (p, opts = {}) => {
   stickPath(g, [[375 + swing, 955], [420 + swing, 955]], 18);
 
   // Arms are thin articulated lines; white cartoon hands make gestures legible.
-  drawArm(g, -1, L, 440, bob); drawArm(g, 1, R, 440, bob);
+  const wide = role === 'workA' ? 128 : role === 'civC' ? 92 : 105;
+  drawArm(g, -1, L, 440, bob, opts.gest ?? 1, wide); drawArm(g, 1, R, 440, bob, opts.gest ?? 1, wide);
 
   // Compact coloured shirt with short sleeves and a softly rounded hem.
   g.fillStyle = shirt; g.strokeStyle = STICK_INK; g.lineWidth = 13;
-  g.beginPath(); g.moveTo(235, 420 + bob); g.lineTo(265, 390 + bob); g.lineTo(335, 390 + bob);
-  g.lineTo(365, 420 + bob); g.lineTo(390, 495 + bob); g.lineTo(355, 515 + bob);
-  g.lineTo(350, 700 + bob); g.quadraticCurveTo(300, 716 + bob, 250, 700 + bob);
-  g.lineTo(245, 515 + bob); g.lineTo(210, 495 + bob); g.closePath(); g.fill(); g.stroke();
+  const bw = role === 'workA' ? 78 : role === 'civB' ? 62 : role === 'civC' ? 52 : 58; // torso half-width: stocky worker, slim Raffles
+  const hemY = role === 'civB' ? 800 : role === 'civC' ? 770 : 700; // kebaya skirt / long coat
+  const hemW = role === 'civB' ? 105 : bw + 8;
+  g.beginPath(); g.moveTo(300 - bw - 28, 420 + bob); g.lineTo(300 - bw + 2, 390 + bob); g.lineTo(300 + bw - 2, 390 + bob);
+  g.lineTo(300 + bw + 28, 420 + bob); g.lineTo(300 + bw + 52, 495 + bob); g.lineTo(300 + bw + 14, 515 + bob);
+  g.lineTo(300 + hemW, hemY + bob); g.quadraticCurveTo(300, hemY + 18 + bob, 300 - hemW, hemY + bob);
+  g.lineTo(300 - bw - 14, 515 + bob); g.lineTo(300 - bw - 52, 495 + bob); g.closePath(); g.fill(); g.stroke();
+  if (role === 'workA') { // sarung stripes
+    g.save(); g.clip(); g.strokeStyle = '#5d3a1e'; g.lineWidth = 12;
+    for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(215, 600 + i * 30 + bob); g.lineTo(385, 600 + i * 30 + bob); g.stroke(); }
+    g.restore(); }
   // Shirt collar and restrained sleeve seams.
   g.strokeStyle = '#173c68'; g.lineWidth = 8; g.beginPath(); g.moveTo(270, 405 + bob); g.quadraticCurveTo(300, 435 + bob, 330, 405 + bob); g.stroke();
 
   // Large white head: intentionally oversized, with flat 2D finish and bold ink.
   const headX = 300 + (opts.headTilt || 0) * 1.5, headY = 220 + bob;
   g.fillStyle = opts.headColor || STICK_WHITE; g.strokeStyle = STICK_INK; g.lineWidth = 15;
-  g.beginPath(); g.arc(headX, headY, 166, 0, Math.PI * 2); g.fill(); g.stroke();
+  const hr = role === 'workA' ? [178, 152] : role === 'civB' ? [150, 162] : role === 'civC' ? [148, 178] : [162, 170];
+  g.beginPath(); g.ellipse(headX, headY, hr[0], hr[1], 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.fillStyle = 'rgba(240,150,130,0.35)'; // cheek blush, alive face
+  g.beginPath(); g.ellipse(196, 322 + bob, 30, 17, 0, 0, 7); g.fill();
+  g.beginPath(); g.ellipse(404, 322 + bob, 30, 17, 0, 0, 7); g.fill();
   drawIdentity(g, role, bob);
   g.save(); g.translate(0, bob);
   drawFace(g, expr, look, !!opts.blink);
@@ -197,6 +237,12 @@ export const stickmanFront = (p, opts = {}) => {
     g.ellipse(238, 258, 35, 39, 0, 0, Math.PI * 2); g.ellipse(362, 258, 35, 39, 0, 0, Math.PI * 2);
     g.moveTo(273, 258); g.lineTo(327, 258); g.stroke();
   }
+  if (opts.carry) { // stone block carried overhead, wobbles with bob
+    g.save(); g.translate(300, 108 + bob * 0.6); g.rotate((opts.carryTilt || 0) * Math.PI / 180);
+    rounded(g, -128, -78, 256, 128, 12, '#8d8578', STICK_INK, 13);
+    g.strokeStyle = '#5d574c'; g.lineWidth = 8;
+    g.beginPath(); g.moveTo(-128, -18); g.lineTo(128, -18); g.moveTo(-30, -78); g.lineTo(-30, -18); g.moveTo(55, -18); g.lineTo(55, 50); g.stroke();
+    g.restore(); }
   g.restore();
   g.restore();
 };

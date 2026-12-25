@@ -2,6 +2,13 @@ import * as THREE from './lib/three.module.js';
 import * as T from './toon.js';
 import * as P from './paint.js';
 import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt } from './story.js';
+import { GLTFLoader } from './lib/GLTFLoader.js';
+// CC0 photo textures (Poly Haven) + Kenney GLB trees, loaded before ready
+const _tl = new THREE.TextureLoader();
+const photoTex = async (name, rx = 1, ry = 1) => { const t = await _tl.loadAsync('assets/tex/' + name + '.jpg');
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+const [texStone, texGrass, texDirt, texMoss] = await Promise.all([
+  photoTex('japanese_stone_wall'), photoTex('leafy_grass', 60, 60), photoTex('park_dirt', 8, 8), photoTex('mossy_rock')]);
 
 const _q = new URLSearchParams(location.search); const W = +(_q.get('w') || 1080), H = Math.round(W * 16 / 9);
 const canvas = document.getElementById('c');
@@ -22,10 +29,10 @@ const texM = (c, rx_ = 1, ry_ = 1, color = '#ffffff') => toon({ map: P.tex(c, rx
 const M = {
   plank: texM(P.planks(1), 1, 6), beam: texM(P.beam(2), 1, 2), beamDark: texM(P.beam(3, [28, 36, 30]), 1, 2),
   rot: texM(P.rotten(4), 1, 1), rotB: texM(P.rotten(14), 1, 1),
-  stone: texM(P.stone(4, 32, 8, 58), 1, 1), relief: texM(P.relief(41), 3, 1), relief2: texM(P.relief(77), 3, 1), stoneMoss: texM(P.mossy(P.stone(4), 5, 1.2), 1, 1),
-  grass: texM(P.grass(6), 40, 40), dirt: texM(P.dirt(7), 6, 30), plaster: texM(P.plaster(8), 1, 1), plaster2: texM(P.plaster(18, 28), 1, 1),
+  stone: toon({ map: texStone, color: '#e8e2d4' }), relief: texM(P.relief(41), 3, 1), relief2: texM(P.relief(77), 3, 1), stoneMoss: texM(P.mossy(P.stone(4), 5, 1.2), 1, 1),
+  grass: toon({ map: texGrass, color: '#b9c9a4' }), dirt: toon({ map: texDirt, color: '#cbb894' }), plaster: texM(P.plaster(8), 1, 1), plaster2: texM(P.plaster(18, 28), 1, 1),
   roof: texM(P.roof(9), 2, 2), marble: texM(P.marble(10), 1, 1), marbleTop: toon({ color: '#ece2cf' }),
-  trunk: toon({ color: '#6a4a32' }), cypress: toon({ color: '#3f6b36' }), pine: toon({ color: '#5c8a3c' }), bush: toon({ color: '#6c9a42' }),
+  trunk: toon({ map: texMoss, color: '#8a6a4e' }), cypress: toon({ color: '#3f6b36' }), pine: toon({ color: '#5c8a3c' }), bush: toon({ color: '#6c9a42' }),
   hill: toon({ color: '#7aa64c' }), hillFar: toon({ color: '#86ad60' }), mount: toon({ color: '#8fa7b8' }), snow: toon({ color: '#f4f6fa' }),
   iron: toon({ color: '#5c5a57' }), bronze: toon({ color: '#b08a4a' }), wood: toon({ color: '#7a5434' }), door: toon({ color: '#5a3a24' }),
   window: toon({ color: '#2b2430' }), red: toon({ color: '#b8282b' }),
@@ -83,7 +90,7 @@ sky.userData.sky = true; scene.add(sky);
 // ---------- lights ----------
 const hemi = new THREE.HemisphereLight('#ffffff', '#ffffff', 1); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffffff', 2); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 2;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 6;
 scene.add(sun); scene.add(sun.target);
 scene.fog = new THREE.Fog('#ffffff', 40, 600);
 
@@ -104,9 +111,16 @@ for (const [x, z, r, h] of [[70, -110, 46, 30], [10, -160, 70, 38], [-130, -80, 
   hill.scale.y = h / r;
 }
 // Borobudur: stepped square terraces + bell stupas + main stupa
-const temple = new THREE.Group(); temple.position.z = -14; temple.scale.setScalar(0.94); world.add(temple);
+const temple = new THREE.Group(); temple.position.z = -11; temple.scale.setScalar(0.98); world.add(temple);
+// stepped foundation apron: temple sits ON ground, never floating
+for (let i = 0; i < 3; i++) {
+  const w = 38 - i * 2.6;
+  add(tbox(w, 0.42, w, 2.4), M.stone, 0, 0.21 + i * 0.4, -11, world);
+}
+const aoStrip = add(new THREE.PlaneGeometry(42, 42), new THREE.MeshBasicMaterial({ color: '#1c2416', transparent: true, opacity: 0.34, depthWrite: false }), 0, 0.03, -11, world, { cast: false });
+aoStrip.rotation.x = -Math.PI / 2; aoStrip.userData.ndSkip = true; aoStrip.renderOrder = 1;
 const terraces = [];
-const stoneDark = texM(P.stone(21, 30, 7, 46), 1, 1);
+const stoneDark = toon({ map: texStone, color: '#c9c2b2' });
 for (let i = 0; i < 6; i++) {
   const w = 30 - i * 3.6, h = 1.5;
   const t = add(tbox(w, h, w, 2.2), i % 2 ? M.stone : stoneDark, 0, h / 2 + i * h, 0, temple);
@@ -169,7 +183,7 @@ for (const st of [...stupas]) {
   }
 }
 // stone plaza + slab path (fills empty foreground)
-const plaza = add(new THREE.PlaneGeometry(46, 30), texM(P.stone(63, 32, 7, 52, 96, 96), 10, 7), 0, 0.015, 8, world, { cast: false });
+const plaza = add(new THREE.PlaneGeometry(40, 24), toon({ map: texStone, color: '#d8d2c2' }), 0, 0.015, 6, world, { cast: false }); plaza.material.map = texStone.clone(); plaza.material.map.repeat.set(14, 9); plaza.material.map.needsUpdate = true;
 plaza.rotation.x = -Math.PI / 2;
 { const r = P.rng(101);
   for (let i = 0; i < 26; i++) { // bushes, rocks, grass tufts at frame edges
@@ -182,6 +196,14 @@ plaza.rotation.x = -Math.PI / 2;
     sl.rotation.y = (r() - 0.5) * 0.16;
   }
 }
+// grass blades foreground (instanced, reference-style detail)
+{ const blade = new THREE.ConeGeometry(0.035, 0.55, 4); blade.translate(0, 0.27, 0);
+  const gm = new THREE.MeshToonMaterial({ gradientMap: grad, color: '#5d9a3e' });
+  const inst = new THREE.InstancedMesh(blade, gm, 900); const m4 = new THREE.Matrix4(), r = P.rng(201);
+  for (let i = 0; i < 900; i++) { const side = i % 2 ? 1 : -1;
+    m4.makeRotationY(r() * 3); m4.setPosition(side * (4.5 + r() * 11), 0, 2 + r() * 24);
+    const sc = 0.7 + r() * 1.1; m4.scale(new THREE.Vector3(sc, sc, sc)); inst.setMatrixAt(i, m4); }
+  inst.castShadow = false; inst.receiveShadow = true; world.add(inst); }
 // props: baskets, shovels, rope coils, torches, scaffolding
 const props = new THREE.Group(); world.add(props);
 const basket = (x, z) => { const b = add(new THREE.CylinderGeometry(0.55, 0.38, 0.75, 10, 1, true), texM(P.planks(15), 2, 1), x, 0.38, z, props);
@@ -213,7 +235,7 @@ torch(-5.4, 10.5); torch(5.4, 10.5); torch(-8.5, 4.5); torch(8.5, 4.5);
   }
 }
 // burial mound: dirt/grass dome covering temple
-const moundMat = toon({ color: '#6d7a3f' });
+const moundMat = toon({ map: texGrass, color: '#9db884' });
 const mound = add(new THREE.SphereGeometry(20, 28, 18), moundMat, 0, -4, -12, world);
 mound.scale.set(1.05, 0.78, 1.05);
 const moundDirt = add(new THREE.SphereGeometry(18.5, 24, 14), texM(P.dirt(31), 8, 4), 0, -5.5, -11, world);
@@ -245,6 +267,17 @@ const tree = (x, y, z, s, onMound) => {
     tree(x, 0, z, 0.9 + r() * 0.9, false);
   }
 }
+// Kenney CC0 GLB trees flanking foreground (detail silhouettes)
+try {
+  const gl = new GLTFLoader();
+  const [tp, tb] = await Promise.all([gl.loadAsync('assets/models/tree_plateau.glb'), gl.loadAsync('assets/models/tree_blocks.glb')]);
+  const spots = [[-13, 14, 5.2, tp], [13.5, 12, 4.6, tb], [-16, 2, 6, tb], [16, 0, 5.6, tp], [-11, 22, 3.8, tb], [12, 23, 4.2, tp]];
+  for (const [x, z, sc, src] of spots) {
+    const m = src.scene.clone(true); m.position.set(x, 0, z); m.scale.setScalar(sc); m.rotation.y = x * 0.7;
+    m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    world.add(m);
+  }
+} catch (e) { console.log('GLB trees skipped', e.message); }
 // clouds: painted billboards far away (no fog, no ink)
 const clouds = [];
 { const r = P.rng(90);
@@ -375,14 +408,17 @@ function placeSun(L, focus) {
 
 function worldState(S, f) {
   const { build, bury, trees: treeK } = S;
-  for (const t of terraces) {
-    const k = Math.min(1, Math.max(0, build * 1.5 - t.userData.i * 0.09));
-    t.position.y = t.userData.baseY - (1 - k) * 6;
+  for (const t of terraces) { // tier-by-tier: each level rises only after the one below
+    const k = Math.min(1, Math.max(0, build * 7.5 - t.userData.i * 1.05));
+    const e = k * k * (3 - 2 * k);
+    t.scale.y = Math.max(0.02, e);
+    t.position.y = (t.userData.baseY - 0.75) + 0.75 * e + (t.userData.i > 0 ? 0 : 0);
     t.visible = k > 0.02;
   }
-  for (const s of stupas) {
-    const k = Math.min(1, Math.max(0, build * 1.5 - 0.55));
-    s.position.y = s.userData.baseY - (1 - k) * 5;
+  for (const s of stupas) { // stupas last, pop with overshoot settle
+    const k = Math.min(1, Math.max(0, build * 7.5 - 6.2));
+    const e = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);
+    s.scale.setScalar(Math.max(0.02, (s === mainStupa ? 2.6 : 1) * e));
     s.visible = k > 0.02;
   }
   for (const g of statues) g.visible = build > 0.7;
@@ -455,7 +491,7 @@ window.renderFrame = (f) => {
   if (window.DEBUG_ND) { const dm = new THREE.MeshBasicMaterial({ map: rtNd.texture }); const ds = fs(dm); renderer.setRenderTarget(null); renderer.render(ds, fsCam); return true; }
   // ink + grade
   const D = dofAt(f);
-  inkU.px.value = 2.5; inkU.flash.value = window.DEBUG_E ? -1 : (C.flash || 0); inkU.vig.value = L.vig ?? 0.22;
+  inkU.px.value = 1.35; // thinner ink, closer to semi-realistic reference inkU.flash.value = window.DEBUG_E ? -1 : (C.flash || 0); inkU.vig.value = L.vig ?? 0.22;
   renderer.setRenderTarget(rtInk); renderer.render(inkScene, fsCam);
   // lens
   dofU.focus.value = D.focus; dofU.cinf.value = D.cinf; dofU.near.value = D.near ?? 1;
