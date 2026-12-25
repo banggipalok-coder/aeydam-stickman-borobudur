@@ -41,16 +41,16 @@ const CAMS = {
   build: [ // low tracking beside lanes -> CUT aerial orbit -> CUT low push-in foreman
     { f: 161, pos: [1.5, 3.2, 28.8], look: [-1.05, 2.3, 8], fov: 52 },
     { f: 205, pos: [-1.0, 3.5, 28.0], look: [-0.7, 2.4, 8], fov: 52 },
-    { f: 206, pos: [-7.5, 12.5, 32], look: [-1.1, 2.2, -2], fov: 48 },
-    { f: 292, pos: [6.5, 11, 31], look: [-1.3, 2.6, -2], fov: 47 },
+    { f: 206, pos: [-6.2, 9.6, 28.5], look: [-1.1, 2.0, 2], fov: 47 },
+    { f: 292, pos: [5.4, 8.8, 27.5], look: [-1.3, 2.4, 2], fov: 46 },
     { f: 293, pos: [1.0, 3.7, 28.9], look: [-1.1, 2.9, 8], fov: 52 },
     { f: 377, pos: [0.2, 3.3, 27.9], look: [-1.2, 3.1, 8], fov: 51 },
   ],
   relief: [ // arc tracking the stair climb -> CUT crane aerial -> CUT push-in platform
     { f: 378, pos: [-1.6, 2.1, 25.6], look: [0, 2.1, 13.8], fov: 47 },
     { f: 462, pos: [1.5, 2.4, 22.8], look: [-0.2, 2.5, 13], fov: 45 },
-    { f: 463, pos: [-4.6, 6.3, 27.4], look: [0.3, 2.7, 2], fov: 46, roll: -2 },
-    { f: 545, pos: [4.8, 7.1, 27.8], look: [0.3, 3.1, 1], fov: 45, roll: 2 },
+    { f: 463, pos: [-4.0, 5.6, 25.2], look: [0.3, 2.7, 5], fov: 45, roll: -2 },
+    { f: 545, pos: [4.2, 6.2, 25.6], look: [0.3, 3.1, 5], fov: 44, roll: 2 },
     { f: 546, pos: [0.3, 2.8, 21.5], look: [0.05, 3.05, 12.6], fov: 41 },
     { f: 599, pos: [0.15, 2.95, 20.8], look: [0.05, 3.1, 12.6], fov: 40, roll: -2 },
   ],
@@ -315,7 +315,7 @@ export const fxAt = (f, T) => {
   if (['dig', 'reveal', 'build', 'unesco'].includes(S.id)) {
     for (let i = 0; i < 8; i++) {
       const t = q(((f + i * 13) % 46) / 46, 2);
-      out.push(FX('puff' + t, (p) => T.fxDust(p, t, '#dcc9a4'), [-6.3 + i * 1.8, 0.16, 10.1 - (i % 2) * 0.7], 0.24, { alpha: 0.18 }));
+      out.push(FX('puff' + t, (p) => T.fxDust(p, t, '#dcc9a4'), [-6.3 + i * 1.8, 0.16, 10.1 - (i % 2) * 0.7], 0.34, { alpha: 0.30 }));
     }
   }
   if (S.id === 'ash') { // falling ash
