@@ -1,0 +1,247 @@
+// "Candi Raksasa yang Hilang di Bawah Tanah" — timed to voiceover-final.wav (66.27 s, 30 fps, 1988 frames)
+export const FPS = 30, TOTAL = 1988, DECK = 0;
+export const SHOTS = [
+  { id: 'hook', a: 0, b: 160, light: 'day' },
+  { id: 'build', a: 161, b: 377, light: 'day' },
+  { id: 'relief', a: 378, b: 581, light: 'day' },
+  { id: 'abandon', a: 582, b: 741, light: 'golden' },
+  { id: 'ash', a: 742, b: 942, light: 'golden' },
+  { id: 'locals', a: 943, b: 1090, light: 'day' },
+  { id: 'raffles', a: 1091, b: 1330, light: 'day' },
+  { id: 'dig', a: 1331, b: 1421, light: 'day' },
+  { id: 'reveal', a: 1422, b: 1588, light: 'day' },
+  { id: 'unesco', a: 1589, b: 1799, light: 'day' },
+  { id: 'twist', a: 1800, b: 1987, light: 'golden' },
+];
+export const shotAt = (f) => SHOTS.find((s) => f >= s.a && f <= s.b) || SHOTS[SHOTS.length - 1];
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+export const smooth = (t) => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const lerp3 = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
+const ramp = (f, a, b) => clamp((f - a) / (b - a));
+
+export const LIGHTS = {
+  day: { az: 130, el: 48, sky: '#c4d6f2', ground: '#7a7a52', hemi: 0.82, sun: '#fff1dc', sunI: 3.1, fog: '#c9d9ec', fogNear: 42, fogFar: 420,
+    skyTop: '#3f80d4', skyHor: '#c3daf2', sat: 1.1, waterDeep: '#2c6c8c', waterShal: '#5aaec4', glint: '#effaff', vig: 0.2, shadowExt: 24 },
+  golden: { az: 20, el: 14, sky: '#9a90c8', ground: '#6a4c40', hemi: 0.72, sun: '#ffc98f', sunI: 3.0, fog: '#e8c39a', fogNear: 40, fogFar: 400,
+    skyTop: '#5f6fae', skyHor: '#f2c184', sunDisc: '#fff0c8', sunSize: 0.0035, sat: 1.04, gain: '#fff6ea', waterDeep: '#3d5a86', waterShal: '#d99a6e',
+    glint: '#ffe2a8', vig: 0.26, shadowExt: 24 },
+};
+export const lightFor = (S, f) => ({ ...LIGHTS[S.light] });
+
+// Temple centre at origin; characters foreground z ~ 14-20, camera z > 20 looking -z.
+const CAMS = {
+  hook: [
+    { f: 0, pos: [2.2, 2.0, 20.5], look: [0.6, 1.6, 14], fov: 36 },
+    { f: 45, pos: [2.4, 2.1, 21], look: [0.4, 1.8, 12], fov: 38 },
+    { f: 131, pos: [7.5, 5.5, 27], look: [0, 3.6, 2], fov: 44 },
+    { f: 160, pos: [8, 5.7, 27.5], look: [0, 3.6, 2], fov: 43 },
+  ],
+  build: [
+    { f: 161, pos: [-10, 5, 24.5], look: [0, 3.6, 2], fov: 44 },
+    { f: 302, pos: [-7, 6.5, 22], look: [0, 4.4, 1], fov: 42 },
+    { f: 377, pos: [-6.6, 6.8, 22.5], look: [0, 4.4, 1], fov: 41 },
+  ],
+  relief: [
+    { f: 378, pos: [4.6, 3.0, 20.5], look: [0, 3.2, 7], fov: 41 },
+    { f: 500, pos: [3.0, 5.6, 20], look: [0, 5.6, 2], fov: 41 },
+    { f: 581, pos: [2.8, 6, 20.5], look: [0, 6, 0], fov: 40 },
+  ],
+  abandon: [
+    { f: 582, pos: [6.2, 3.0, 21.5], look: [0, 3, 5], fov: 42 },
+    { f: 741, pos: [8.5, 3.4, 22], look: [1.5, 3, 5], fov: 41 },
+  ],
+  ash: [
+    { f: 742, pos: [-9, 6.5, 26], look: [0, 4.4, 0], fov: 44 },
+    { f: 942, pos: [-8.4, 6.2, 25.5], look: [0, 4.2, 0], fov: 43 },
+  ],
+  locals: [
+    { f: 943, pos: [1.2, 2.2, 23.5], look: [0.1, 1.7, 15], fov: 40 },
+    { f: 1090, pos: [0.9, 2.3, 24], look: [0, 1.9, 14], fov: 39 },
+  ],
+  raffles: [
+    { f: 1091, pos: [-2.6, 2.1, 21.5], look: [-0.6, 1.6, 15], fov: 38 },
+    { f: 1230, pos: [2, 3.4, 27], look: [0, 2.4, 10], fov: 44 },
+    { f: 1330, pos: [2.4, 3.6, 27.5], look: [0, 2.6, 8], fov: 43 },
+  ],
+  dig: [
+    { f: 1331, pos: [9.5, 5.4, 24], look: [0, 3.8, 2], fov: 44 },
+    { f: 1421, pos: [7.6, 4.8, 21.5], look: [0, 3.8, 2], fov: 42 },
+  ],
+  reveal: [
+    { f: 1422, pos: [4.8, 3.6, 21], look: [0, 4, 2], fov: 42 },
+    { f: 1588, pos: [3.2, 4.4, 19], look: [0, 4.4, 1], fov: 41, roll: -3 },
+  ],
+  unesco: [
+    { f: 1589, pos: [-9.5, 5.8, 24.5], look: [0, 4.4, 1], fov: 44 },
+    { f: 1703, pos: [-7.6, 5.2, 22], look: [0, 4.4, 1], fov: 42 },
+    { f: 1799, pos: [-7.2, 5.4, 22.5], look: [0, 4.4, 1], fov: 41 },
+  ],
+  twist: [
+    { f: 1800, pos: [4, 3.8, 20.5], look: [0, 4.2, 2], fov: 42 },
+    { f: 1916, pos: [8, 6.4, 28], look: [0, 4.6, 1], fov: 44 },
+    { f: 1987, pos: [8.4, 6.6, 28.5], look: [0, 4.6, 1], fov: 43, roll: 2 },
+  ],
+};
+const KICKS = [{ f: 1512, a: 0.04 }, { f: 1800, a: 0.03 }];
+export const camAt = (f) => {
+  const S = shotAt(f), K = CAMS[S.id]; let c;
+  if (f <= K[0].f) c = { ...K[0] };
+  else if (f >= K[K.length - 1].f) c = { ...K[K.length - 1] };
+  else for (let i = 0; i < K.length - 1; i++) if (f >= K[i].f && f <= K[i + 1].f) {
+    const t = smooth((f - K[i].f) / (K[i + 1].f - K[i].f)), a = K[i], b = K[i + 1];
+    c = { pos: lerp3(a.pos, b.pos, t), look: lerp3(a.look, b.look, t), fov: lerp(a.fov, b.fov, t), roll: lerp(a.roll || 0, b.roll || 0, t) };
+  }
+  for (const k of KICKS) { const d = f - k.f; if (d >= 0 && d < 7) { const s = (d % 2 ? -1 : 1) * k.a * (1 - d / 7); c.look = [c.look[0], c.look[1] + s * 3, c.look[2] + s * 2]; c.roll = (c.roll || 0) + s * 20; } }
+  const dr = f * 0.021;
+  c.pos = [c.pos[0] + Math.sin(dr) * 0.55, c.pos[1] + Math.sin(dr * 0.7 + 1) * 0.28, c.pos[2] + Math.cos(dr * 0.55) * 0.7];
+  c.look = [c.look[0] + Math.sin(dr * 0.8 + 2) * 0.35, c.look[1] + Math.cos(dr * 0.6) * 0.18, c.look[2]];
+  c.roll = (c.roll || 0) + Math.sin(dr * 0.9) * 1.1;
+  c.flash = (f >= 161 && f < 166) ? (1 - (f - 161) / 6) * 0.7 : (f >= 1091 && f < 1096) ? (1 - (f - 1091) / 6) * 0.7 : 0;
+  c.shadowAt = [0, 0, 6];
+  return c;
+};
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+export const dofAt = (f) => {
+  const S = shotAt(f), C = camAt(f);
+  if (['hook', 'locals', 'raffles'].includes(S.id) && f < S.a + 90) return { focus: dist(C.pos, [0.5, 1.6, 15]), cinf: 9 };
+  return { focus: dist(C.pos, [0, 5, 0]), cinf: 4 };
+};
+
+// world state: build 0..1 terraces rise; bury 0..1 mound+forest cover; dig reveals
+export const worldAt = (f) => {
+  const S = shotAt(f);
+  let build = 1, bury = 1, ash = 0, trees = 1;
+  switch (S.id) {
+    case 'hook': build = 1; bury = 1; break;
+    case 'build': build = smooth(ramp(f, 173, 365)); bury = 0; trees = 0.25; break;
+    case 'relief': build = 1; bury = 0; trees = 0.25; break;
+    case 'abandon': build = 1; bury = 0.12 * ramp(f, 647, 741); trees = 0.35; break;
+    case 'ash': build = 1; bury = smooth(ramp(f, 756, 931)); ash = f < 848 ? ramp(f, 742, 790) : 1 - ramp(f, 848, 931); trees = 0.35 + 0.65 * ramp(f, 802, 942); break;
+    case 'locals': bury = 1; break;
+    case 'raffles': bury = 1; break;
+    case 'dig': bury = 1 - 0.7 * smooth(ramp(f, 1336, 1421)); trees = 1 - 0.7 * ramp(f, 1331, 1406); break;
+    case 'reveal': bury = 0.3 * (1 - smooth(ramp(f, 1422, 1556))); trees = 0.3; break;
+    case 'unesco': bury = 0; trees = 0.3; build = f < 1694 ? 1 - 0.45 * smooth(ramp(f, 1604, 1694)) : 0.55 + 0.45 * smooth(ramp(f, 1694, 1792)); break;
+    case 'unesco': {
+      for (let i = 0; i < 4; i++) {
+        const lift = q(Math.sin(f * 0.22 + i * 1.9), 2);
+        worker(80 + i, ['#347dc3', '#b8642f', '#477f83', '#d8a33b'][i],
+          { expr: 'neutral', L: 'lift', R: 'lift', bob: q(Math.abs(lift) * 0.015, 3), facing: i % 2 ? -1 : 1 },
+          [-6 + i * 4.0, 0, 15.2 - (i % 2) * 1.6]);
+      }
+      break;
+    }
+    case 'twist': bury = 0; trees = 0.3; break;
+  }
+  return { build, bury, ash, trees, helmet: null };
+};
+
+const blinkAt = (f, seed) => { const per = 38 + (seed * 17) % 31, ph = (f + seed * 13) % per; return ph < 2 ? 0.5 : ph < 4 ? 1 : 0; };
+const R = (T, who, o, pos, extra = {}) => ({ key: who + JSON.stringify(o), draw: (p) => T.stickmanFront(p, { ...o, role: who }), x: pos[0], y: pos[1], z: pos[2], ground: pos[1], ...extra });
+const q = (x, n = 2) => Math.round(x * 10 ** n) / 10 ** n;
+const idle = (f, seed) => q(Math.sin(f * 0.16 + seed) * 0.022 + Math.abs(Math.sin(f * 0.08 + seed)) * 0.012, 3);
+
+export const actorsAt = (f, T) => {
+  const S = shotAt(f), out = [];
+  const tint = S.light === 'golden' ? '#ffe2c8' : '#ffffff';
+  const hero = (o, pos, extra = {}) => out.push(R(T, 'civA', { seed: 5, color: '#1f7a6d', blink: blinkAt(f, 5), bob: idle(f, 1), ...o }, pos, { tint, ...extra }));
+  const worker = (seed, color, o, pos) => out.push(R(T, 'workA', { seed, color, blink: blinkAt(f, seed), bob: idle(f, seed), ...o }, pos, { tint }));
+  switch (S.id) {
+    case 'hook':
+      hero({ expr: f < 80 ? 'shock' : 'grin', R: f % 60 < 38 ? 'point' : 'up', L: f % 60 < 38 ? 'hang' : 'wave', look: -0.4, headTilt: q(Math.sin(f * 0.14) * 4, 1), tilt: q(Math.sin(f * 0.1) * 3, 1) }, [0.2, 0, 14.2], { s: 0.82 });
+      break;
+    case 'build': {
+      const w = q((f % 24) / 24);
+      worker(11, '#b8642f', { expr: 'neutral', step: w, facing: 1, L: 'lift', R: 'lift' }, [-5.4 + (f - 161) * 0.02, 0, 15.2]);
+      worker(12, '#7a4a8c', { expr: 'grin', step: q(((f + 8) % 24) / 24), facing: -1, L: 'lift', R: 'lift' }, [5.4 - (f - 161) * 0.018, 0, 14.6]);
+      worker(13, '#347dc3', { expr: 'neutral', R: 'point', look: 0.4 }, [0, 0, 16.2]);
+      break;
+    }
+    case 'relief': {
+      const climb = smooth(ramp(f, 395, 571));
+      hero({ expr: 'grin', step: q((f % 24) / 24), facing: 1, R: 'point' }, [-1.5 + climb * 1.5, climb * 4.2, 9 - climb * 4.5]);
+      worker(15, '#d8a33b', { expr: 'neutral', step: q(((f + 9) % 24) / 24), facing: 1 }, [-3 + climb * 1.5, Math.max(0, climb * 4.2 - 0.9), 9.5 - climb * 4.5]);
+      break;
+    }
+    case 'abandon': {
+      for (let i = 0; i < 3; i++) {
+        const x = -6 + i * 2.2 + (f - 582) * 0.045;
+        out.push(R(T, 'civB', { seed: 20 + i, color: ['#d8a33b', '#5b9a55', '#b83232'][i], expr: 'sad', step: q(((f + i * 7) % 24) / 24), facing: 1, blink: blinkAt(f, 20 + i) }, [x, 0, 16.5 - i * 1.2], { tint }));
+      }
+      break;
+    }
+    case 'locals':
+      worker(31, '#5b9a55', { expr: 'nervous', R: 'point', look: -0.5 }, [-0.9, 0, 15]);
+      worker(32, '#d8a33b', { expr: f > 1019 ? 'shock' : 'neutral', L: 'temple', R: 'hang', look: -0.4 }, [1.1, 0, 15.4]);
+      break;
+    case 'raffles': {
+      out.push(R(T, 'civC', { seed: 41, color: '#24365e', expr: 'stern', hat: true, capStyle: 'forward', hatColor: '#24365e', R: 'point', look: 0.4, blink: blinkAt(f, 41), bob: idle(f, 4) }, [-0.6, 0, 15], { tint }));
+      if (f > 1227) for (let i = 0; i < 4; i++) {
+        const x = -8 + i * 2.4 + Math.min(1, (f - 1227) / 121) * 4;
+        worker(50 + i, ['#b8642f', '#477f83', '#7a4a8c', '#5b9a55'][i], { expr: 'neutral', step: q(((f + i * 6) % 24) / 24), facing: 1 }, [x, 0, 15 - (i % 2)]);
+      }
+      break;
+    }
+    case 'dig': {
+      for (let i = 0; i < 4; i++) {
+        const chop = q(Math.sin(f * 0.35 + i * 1.7), 2);
+        worker(60 + i, ['#b8642f', '#477f83', '#d8a33b', '#5b9a55'][i],
+          { expr: 'stern', L: chop > 0 ? 'lift' : 'reach', R: chop > 0 ? 'reach' : 'lift', tilt: q(chop * 11, 1), headTilt: q(chop * 5, 1), facing: i % 2 ? -1 : 1 },
+          [-5.4 + i * 3.6, 0, 15 - (i % 2) * 1.5]);
+      }
+      break;
+    }
+    case 'reveal':
+      worker(71, '#b8642f', { expr: 'shock', L: 'cheek', R: 'cheek', blink: 0 }, [-2.4, 0, 15.4]);
+      worker(72, '#477f83', { expr: 'shock', R: 'point', blink: 0 }, [2.0, 0, 15.8]);
+      break;
+    case 'unesco': {
+      for (let i = 0; i < 4; i++) {
+        const lift = q(Math.sin(f * 0.22 + i * 1.9), 2);
+        worker(80 + i, ['#347dc3', '#b8642f', '#477f83', '#d8a33b'][i],
+          { expr: 'neutral', L: 'lift', R: 'lift', bob: q(Math.abs(lift) * 0.015, 3), facing: i % 2 ? -1 : 1 },
+          [-6 + i * 4.0, 0, 15.2 - (i % 2) * 1.6]);
+      }
+      break;
+    }
+    case 'twist':
+      hero({ expr: 'laugh', L: 'up', R: 'up', bob: q(Math.abs(Math.sin(f * 0.12)) * 0.02, 3) }, [0.4, 0, 15]);
+      break;
+  }
+  return out;
+};
+
+const FX = (key, draw, pos, s, extra = {}) => ({ key, draw, x: pos[0], y: pos[1], z: pos[2], s, blob: false, shadow: false, order: 5, ...extra });
+export const fxAt = (f, T) => {
+  const S = shotAt(f), out = [];
+  for (let i = 0; i < 10; i++) { // drifting leaves / dust motes, always alive
+    const t = ((f * 0.004) + i / 10) % 1;
+    out.push(FX('leaf' + i % 3, (p) => T.fxLeaf(p, i % 2 ? '#7fae4c' : '#c9b458'),
+      [-9 + i * 2 + Math.sin(f * 0.05 + i * 2.1) * 1.4, 6.5 - t * 6, 9 + (i % 4) * 2.2], 0.16,
+      { roll: q(t * 9 + i, 1), alpha: 0.85 }));
+  }
+  if (['dig', 'reveal', 'build', 'unesco'].includes(S.id)) {
+    for (let i = 0; i < 8; i++) {
+      const t = q(((f + i * 13) % 46) / 46, 2);
+      out.push(FX('puff' + t, (p) => T.fxDust(p, t, '#dcc9a4'), [-7 + i * 2, 0.25, 14.5 - (i % 3)], 0.55, { alpha: 0.45 }));
+    }
+  }
+  if (S.id === 'ash') { // falling ash
+    for (let i = 0; i < 14; i++) {
+      const t = ((f * 0.008) + i / 14) % 1;
+      out.push(FX('ash' + i % 3, (p) => T.fxLeaf(p, '#b8b4ac'), [-10 + i * 1.6 + Math.sin(i * 2.7 + f * 0.05) * 0.8, 13 - t * 13, 4 + (i % 4) * 2], 0.1, { roll: q(t * 6 + i, 1), alpha: 0.8 }));
+    }
+  }
+  if (S.id === 'dig') { // dust puffs at digging
+    for (let i = 0; i < 4; i++) {
+      const t = q(((f + i * 17) % 40) / 40, 2);
+      out.push(FX('dust' + t, (p) => T.fxDust(p, t, '#d8c8a8'), [-5.4 + i * 3.6 + 0.9, 0.15, 16 - (i % 2) * 1.5], 0.8));
+    }
+  }
+  if (S.id === 'reveal' && f > 1512 && f < 1588) {
+    const t = q((f - 1512) / 76, 2);
+    out.push(FX('dustR' + t, (p) => T.fxDust(p, t, '#e8dcc0'), [0, 3, 8], 6));
+  }
+  return out;
+};
