@@ -273,7 +273,7 @@ for (let i = 0; i < 4; i++) {
     add(new THREE.CylinderGeometry(0.62,0.42,0.5,10),M.bronze,x,0.25,z,world);
     for(let i=0;i<9;i++){ const fl=add(new THREE.SphereGeometry(0.13,8,6),toon({color:['#f6c945','#e85d75','#ffffff','#f08a2e'][i%4]}),x+(r()-0.5)*0.8,0.58+r()*0.16,z+(r()-0.5)*0.8,world); fl.scale.y=0.65; }
   }
-  for(const sx of [-10.6,10.6]){ // parasol story props flanking stair
+  for(const sx of []){ // parasol removed rev9: cone umbrella read as weird object
     add(new THREE.CylinderGeometry(0.07,0.09,4.6,7),M.trunk,sx,2.3,12.4,world);
     const um=add(new THREE.ConeGeometry(2.15,0.75,12),toon({map:P.tex(P.planks(21)),color:'#e8c97a'}),sx,4.75,12.4,world); um.scale.y=0.8;
     add(new THREE.SphereGeometry(0.18,8,6),M.bronze,sx,5.25,12.4,world);
@@ -312,9 +312,14 @@ for (let i = 0; i < 4; i++) {
       cs.userData.baseY = y; cs.userData.i = 6; cs.userData.bs = 0.52; stupas.push(cs);
     }
   }
-  for (const sx of [-2.45, 2.45]) { // sloped balustrade cheeks along the front staircase
-    const bal = add(tbox(0.55, 0.5, 9.6, 1.4), stoneDark, sx, 3.6, 12.6, temple);
-    bal.rotation.x = -0.72; bal.userData.baseY = bal.position.y; bal.userData.i = 2; bal.userData.prop=true; terraces.push(bal);
+  for (const sx of [-2.45, 2.45]) { // STEPPED balustrade: stone wall blocks follow each stair tread, grounded, never one leaning slab
+    for (let i = 0; i < 9; i++) {
+      const top = 0.555 + i * 0.95, zc = 16.4 - i * 0.95; // tread top of front staircase step i
+      const wall = add(tbox(0.55, 0.95, 1.02, 1.4), M.stone, sx, top + 0.32, zc, temple); // base embedded in tread
+      wall.userData.baseY = wall.position.y; wall.userData.i = Math.floor(i / 2); wall.userData.prop = true; terraces.push(wall);
+      const cap = add(tbox(0.72, 0.16, 1.1, 1.4), stoneDark, sx, top + 0.87, zc, temple); // flat cap per step
+      cap.userData.baseY = cap.position.y; cap.userData.i = Math.floor(i / 2); cap.userData.prop = true; terraces.push(cap);
+    }
     const fin = add(stupaGeo, M.stone, sx, 0.55, 16.9, temple);
     fin.userData.baseY = 0.55; fin.userData.i = 6; fin.userData.bs = 0.62; stupas.push(fin);
   }
@@ -329,16 +334,21 @@ const stairGroup = new THREE.Group(); world.add(stairGroup);
   }
   add(tbox(5.2, 1.14, 1.5, 1.6), M.stone, 0, 0.57, 12.25, stairGroup);            // platform body
   add(tbox(5.7, 0.18, 1.9, 1.6), stoneDark, 0, 1.23, 12.25, stairGroup);          // cap top = 1.32 = feet level
-  for (const sx of [-2.85, 2.85]) {                                                // side cheeks + finial stupas
-    const cheek = add(tbox(0.5, 0.42, 5.4, 1.4), stoneDark, sx, 0.95, 14.6, stairGroup);
-    cheek.rotation.x = 0.245;
+  for (const sx of [-2.85, 2.85]) {                                                // STEPPED side walls, grounded per tread (no leaning slab)
+    for (let i = 0; i < 11; i++) {
+      const top = (i + 1) * 0.12 + 0.4, zc = 16.7 - 0.17 - i * 0.34;
+      add(tbox(0.5, top, 0.38, 1.4), M.stone, sx, top / 2, zc, stairGroup);
+      add(tbox(0.64, 0.1, 0.42, 1.4), stoneDark, sx, top + 0.05, zc, stairGroup);
+    }
+    add(tbox(0.5, 1.72, 1.5, 1.4), M.stone, sx, 0.86, 12.25, stairGroup);           // platform side wall, grounded
+    add(tbox(0.64, 0.1, 1.6, 1.4), stoneDark, sx, 1.77, 12.25, stairGroup);
     const fin = add(stupaGeo, M.stone, sx, 0, 17.15, stairGroup); fin.scale.setScalar(0.66);
     const fin2 = add(stupaGeo, stoneDark, sx, 1.32, 11.75, stairGroup); fin2.scale.setScalar(0.55);
   }
   for (const sx of [-2.05, 2.05]) {                                                // offering bowls on platform corners
     add(new THREE.CylinderGeometry(0.4, 0.28, 0.34, 10), M.bronze, sx, 1.49, 12.15, stairGroup);
     for (let i = 0; i < 7; i++)
-      add(new THREE.SphereGeometry(0.1, 8, 6), toon({ color: ['#f6c945', '#e85d75', '#ffffff'][i % 3] }),
+      add(new THREE.SphereGeometry(0.1, 8, 6), toon({ color: ['#e8d9a0', '#c98a7a', '#f2ead8'][i % 3] }),
         sx + Math.cos(i * 2.4) * 0.22, 1.7, 12.15 + Math.sin(i * 2.4) * 0.22, stairGroup);
   }
   // aligned slab path rows leading to the stair foot (clear of actors x=+-1)
@@ -361,14 +371,14 @@ plaza.rotation.x = -Math.PI / 2;
     slabInst.setMatrixAt(si++, m4);
   }
   slabInst.count = si; slabInst.receiveShadow = true; slabInst.castShadow = false; world.add(slabInst);
-  const seamGeo = new THREE.ConeGeometry(0.035, 0.20, 4); seamGeo.translate(0, 0.09, 0);
+  const seamGeo = new THREE.ConeGeometry(0.05, 0.11, 4); seamGeo.translate(0, 0.05, 0); // low tufts, not spikes
   const seamInst = new THREE.InstancedMesh(seamGeo, new THREE.MeshStandardMaterial({ color: '#3d7a2c', roughness: 0.95 }), 1400);
   for (let i = 0; i < 1400; i++) {
     const onX = r() > 0.5;
     const x = onX ? (Math.round((r() * 34 - 17) / 1.86) * 1.86 + 0.93) : r() * 34 - 17;
     const z = onX ? r() * 19 - 3 : (Math.round((r() * 19 - 3) / 1.86) * 1.86 - 2.5 + 0.93);
     m4.makeRotationFromEuler(new THREE.Euler((r() - 0.5) * 0.4, r() * 3, (r() - 0.5) * 0.4));
-    m4.setPosition(x, 0.03, z); const sc = 0.55 + r() * 0.8; m4.scale(new THREE.Vector3(sc, sc, sc));
+    m4.setPosition(x, 0.03, z); const sc = 0.4 + r() * 0.5; m4.scale(new THREE.Vector3(sc, sc * 0.7, sc));
     seamInst.setMatrixAt(i, m4);
   }
   seamInst.castShadow = false; seamInst.receiveShadow = true; world.add(seamInst);
@@ -398,7 +408,7 @@ plaza.rotation.x = -Math.PI / 2;
   }
 }
 // grass blades foreground (instanced, reference-style detail)
-{ const blade = new THREE.ConeGeometry(0.045, 0.44, 4); blade.translate(0, 0.21, 0);
+{ const blade = new THREE.ConeGeometry(0.055, 0.3, 4); blade.translate(0, 0.14, 0);
   for (const [col, seed, n] of [['#2f6d24', 201, 2600], ['#4f9438', 202, 2200], ['#7cb84e', 203, 1400]]) {
     const gm = new THREE.MeshStandardMaterial({ color: col, roughness: 0.95 });
     const inst = new THREE.InstancedMesh(blade, gm, n); const m4 = new THREE.Matrix4(), r = P.rng(seed);
@@ -441,7 +451,7 @@ for (const [x, z] of [[-6.2, 19.2], [6.2, 19.2]]) {
   const rope = add(new THREE.TorusGeometry(0.55, 0.14, 7, 20), toon({ color: '#b99a62' }), x, 0.14, z, props);
   rope.rotation.x = Math.PI / 2;
 }
-torch(-6.9, 9.6); torch(6.9, 9.6); torch(-8.5, 4.5); torch(8.5, 4.5); torch(-7.8, 15.5); torch(7.8, 15.5);
+// torches removed rev9: flames in daylight read as floating cones
 { // foreground framing: symmetric bush+rock clusters, big-near small-far
   const clusters = [[-5.4, 20.2, 1.05], [5.4, 20.2, 1.05], [-6.6, 17.4, 0.8], [6.6, 17.4, 0.8], [-8.2, 14.6, 0.62], [8.2, 14.6, 0.62]];
   clusters.forEach(([x, z, sc], ci) => {
@@ -519,11 +529,11 @@ const moundDetail = new THREE.Group(); world.add(moundDetail);
   }
 }
 { // mound contour terraces + switchback dirt path + exposed stupa hint (story prop)
-  for(let i=0;i<5;i++){ const rr=17.5-i*2.6, yy=0.7+i*1.55;
+  for(let i=0;i<0;i++){ const rr=17.5-i*2.6, yy=0.7+i*1.55; // torus contour rings removed rev9
     const ring=add(new THREE.TorusGeometry(rr,0.34,7,42), i%2?M.bush:M.pine,0,yy,-12,moundDetail);
     ring.rotation.x=Math.PI/2; ring.scale.set(1.05,1.05,0.55); }
   const r=P.rng(777);
-  for(let i=0;i<26;i++){ const t=i/25, a=-0.95+t*1.9, d=18.5-t*10.5;
+  for(let i=0;i<0;i++){ const t=i/25, a=-0.95+t*1.9, d=18.5-t*10.5; // switchback slabs removed rev9: floating plates on slope
     const x=Math.sin(a)*d, z=Math.cos(a)*d-12, y=Math.max(0.35,-4+0.78*Math.sqrt(Math.max(0,400-d*d))-0.35);
     const slab=add(tbox(1.7,0.16,1.05,1), i%2?M.dirt:stoneDark,x,y,z,moundDetail); slab.rotation.y=-a; }
   const hint=add(stupaGeo,M.stone,6.8,4.4,-1.5,moundDetail); hint.scale.setScalar(1.15); hint.rotation.z=0; hint.position.y=3.9; // upright, base buried in mound slope
@@ -680,7 +690,7 @@ const clouds = [];
     for (let k = 0; k < puffs; k++) {
       const under = k % 3 === 2;
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex, color: under ? '#c9d9ea' : '#ffffff',
-        transparent: true, opacity: under ? 0.42 : 0.58, depthWrite: false, fog: false }));
+        transparent: true, opacity: under ? 0.3 : 0.42, depthWrite: false, fog: false }));
       const px = (k / (puffs - 1) - 0.5) * base * 1.55, py = Math.sin(k * 2.3 + i) * base * 0.10 - (under ? base * 0.10 : 0);
       sp.position.set(px, py, (r() - 0.5) * 8);
       sp.scale.set(base * (0.75 + r() * 0.55), base * (0.42 + r() * 0.24), 1);
@@ -825,7 +835,7 @@ function worldState(S, f) {
     s.scale.setScalar(Math.max(0.02, (s === mainStupa ? 2.15 : (s.userData.bs || 0.92)) * e));
     s.visible = k > 0.02;
   }
-  for (const g of statues) g.visible = build > 0.7;
+  for (const g of statues) g.visible = false; // cone+sphere statues removed rev9
   for (const b of blocks) b.visible = build < 0.98 && bury < 0.3;
   // mound rises/sinks with bury
   mound.visible = moundDirt.visible = bury > 0.02;
