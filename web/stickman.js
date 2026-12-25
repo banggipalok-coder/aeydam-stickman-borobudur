@@ -64,22 +64,22 @@ function drawFace(g, expr, look = 0, blink = 0, opts = {}) {
   const P = faceParams(expr, opts.exprFrom, opts.exprT ?? 1);
   const lookX = Math.max(-1, Math.min(1, opts.lookX ?? look));
   const lookY = Math.max(-1, Math.min(1, opts.lookY || 0));
-  const eyeY = 252, lx = 238, rx = 362;
+  const eyeY = 232, lx = 252, rx = 348;
   g.lineCap = 'round';
   // brows: thick, angled by emotion, raised/lowered
   for (const side of [-1, 1]) {
     const cx = side < 0 ? lx : rx, by = 196 + P.browY;
-    const inner = [cx - side * 34, by + P.browAng * 22];
-    const outer = [cx + side * 38, by - P.browAng * 6 - 4];
+    const inner = [cx - side * 25, by + P.browAng * 16];
+    const outer = [cx + side * 28, by - P.browAng * 5 - 3];
     const mid = [cx + side * 4, by - 9 - Math.max(0, -P.browAng) * 6];
-    line(g, [outer, mid, inner], 16);
+    line(g, [outer, mid, inner], 10);
   }
   const open = Math.max(0.02, P.eyeOpen * (1 - Math.min(1, blink)));
   if (P.glasses > 0.03) { // smug sunglasses fade/slide in with the blend
     g.save(); g.globalAlpha = Math.min(1, P.glasses);
     g.translate(0, (1 - P.glasses) * -26);
     g.fillStyle = '#14100f';
-    for (const ex of [lx, rx]) { g.beginPath(); g.roundRect(ex - 54, eyeY - 36, 108, 64, 26); g.fill(); }
+    for (const ex of [lx, rx]) { g.beginPath(); g.roundRect(ex - 42, eyeY - 27, 84, 50, 20); g.fill(); }
     line(g, [[lx + 50, eyeY - 18], [rx - 50, eyeY - 18]], 13);
     line(g, [[lx - 52, eyeY - 22], [lx - 94, eyeY - 36]], 11); line(g, [[rx + 52, eyeY - 22], [rx + 94, eyeY - 36]], 11);
     g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 9;
@@ -91,32 +91,32 @@ function drawFace(g, expr, look = 0, blink = 0, opts = {}) {
         a === 0 ? g.moveTo(px, py) : g.lineTo(px, py); } g.stroke(); }
   } else {
     for (const ex of [lx, rx]) {
-      const ry = 45 * open, rw = 35;
+      const ry = 27 * open, rw = 20;
       if (open < 0.14) { // closed / blink: soft downward curve, not a dead slit
         g.strokeStyle = SINK; g.lineWidth = 11; g.beginPath();
         g.moveTo(ex - 32, eyeY - 4); g.quadraticCurveTo(ex, eyeY + 14, ex + 32, eyeY - 4); g.stroke();
         continue;
       }
-      ell(g, ex, eyeY, rw, ry, '#ffffff', 10);                       // living white sclera
+      ell(g, ex, eyeY, rw, ry, 'rgba(255,255,255,0.92)', 0);                       // living white sclera
       g.save(); g.beginPath(); g.ellipse(ex, eyeY, rw - 4, ry - 4, 0, 0, Math.PI * 2); g.clip();
-      const px = ex + lookX * 15, py = eyeY + lookY * 11 + (1 - open) * 6;
-      ell(g, px, py, 19 * P.pupil, 23 * P.pupil, '#241a12');        // iris/pupil follows gaze
-      ell(g, px - 6, py - 8, 6.5, 6.5, '#ffffff');                  // key highlight = alive
-      ell(g, px + 6, py + 7, 2.6, 2.6, 'rgba(255,255,255,.85)');    // secondary glint
+      const px = ex + lookX * 8, py = eyeY + lookY * 7 + (1 - open) * 4;
+      ell(g, px, py, 10.5 * P.pupil, 14 * P.pupil, '#17120e');        // iris/pupil follows gaze
+      ell(g, px - 3.5, py - 5, 3.4, 3.4, '#ffffff');                  // key highlight = alive
+      ell(g, px + 3.5, py + 5, 1.6, 1.6, 'rgba(255,255,255,.9)');    // secondary glint
       if (P.glow > 0.03) { g.globalAlpha = P.glow * 0.55; ell(g, px, py, 15, 18, '#ff5a28'); g.globalAlpha = 1;
         ell(g, px, py, 6, 10, '#fff2c8'); }
       g.restore();
       // upper eyelid crease following openness
-      g.strokeStyle = SINK; g.lineWidth = 9; g.beginPath();
-      g.ellipse(ex, eyeY, rw + 2, ry + 2, 0, Math.PI * 1.12, Math.PI * 1.88); g.stroke();
+      g.strokeStyle = SINK; g.lineWidth = 5; g.beginPath();
+      g.ellipse(ex, eyeY, rw + 1, ry + 1, 0, Math.PI * 1.12, Math.PI * 1.88); g.stroke();
       if (P.bags > 0.03) { g.strokeStyle = `rgba(23,19,22,${0.45 * P.bags})`; g.lineWidth = 6;
         g.beginPath(); g.moveTo(ex - 24, eyeY + ry + 12); g.quadraticCurveTo(ex, eyeY + ry + 24, ex + 24, eyeY + ry + 12); g.stroke(); }
     }
   }
   // mouth: parametric curve/open/width, blends with expression
-  const my = 344, mw = P.mouthW, curve = P.curve, mo = P.open;
+  const my = 302, mw = P.mouthW * 0.78, curve = P.curve, mo = P.open;
   const asym = (P.asym || 0) * 16;
-  g.strokeStyle = SINK; g.fillStyle = '#4a1620'; g.lineWidth = 11; g.lineCap = 'round';
+  g.strokeStyle = SINK; g.fillStyle = '#4a1620'; g.lineWidth = 8; g.lineCap = 'round';
   if (mo > 0.24) {
     const depth = 18 + mo * 62, topDip = curve * 16;
     g.beginPath();
@@ -142,13 +142,13 @@ function drawFace(g, expr, look = 0, blink = 0, opts = {}) {
 
 // ---- arms: thin black lines, elbow bend, small white circle hand ----
 const ARM = { // [elbow, hand] offsets from shoulder, x multiplied by side
-  hang: [[74, 104], [92, 226]], point: [[96, 2], [196, -46]],
-  up: [[82, -92], [108, -226]], wave: [[100, -62], [122, -214]],
-  hip: [[122, 86], [52, 186]], belly: [[92, 116], [10, 174]],
-  temple: [[108, -10], [64, -158]], lift: [[104, -156], [62, -322]],
-  reach: [[106, -28], [202, -78]], cheek: [[94, 60], [56, -112]],
-  thumb: [[88, 46], [140, 2]], spear: [[60, 86], [70, 168]],
-  shield: [[52, 104], [30, 192]], cross: [[-30, 92], [78, 108]],
+  hang: [[58, 132], [72, 292]], point: [[82, 8], [188, -38]],
+  up: [[70, -104], [92, -282]], wave: [[86, -76], [106, -268]],
+  hip: [[104, 102], [42, 224]], belly: [[78, 142], [6, 214]],
+  temple: [[92, -8], [52, -178]], lift: [[82, -170], [48, -338]],
+  reach: [[90, -24], [190, -70]], cheek: [[80, 74], [46, -132]],
+  thumb: [[74, 58], [126, 8]], spear: [[50, 104], [58, 214]],
+  shield: [[44, 128], [24, 238]], cross: [[-24, 112], [66, 132]],
 };
 function armPoints(side, pose, shoulder, amt, swingDeg = 0, wavePh = 0) {
   const p = ARM[pose] || ARM.hang, h = ARM.hang;
@@ -165,34 +165,34 @@ function armPoints(side, pose, shoulder, amt, swingDeg = 0, wavePh = 0) {
   return { elbow, hand };
 }
 function drawHand(g, x, y, side, pose) {
-  ell(g, x, y, 31, 31, SWHITE, 11);
+  ell(g, x, y, 18, 18, SWHITE, 7);
   if (pose === 'point' || pose === 'reach') {
-    line(g, [[x + side * 14, y - 8], [x + side * 58, y - 26]], 13);
-    line(g, [[x - side * 8, y - 20], [x - side * 26, y - 34]], 10);
+    line(g, [[x + side * 8, y - 5], [x + side * 38, y - 18]], 8);
+    line(g, [[x - side * 5, y - 12], [x - side * 16, y - 22]], 7);
   } else if (pose === 'thumb') {
-    line(g, [[x + side * 6, y - 20], [x + side * 10, y - 52]], 13);
+    line(g, [[x + side * 4, y - 12], [x + side * 7, y - 36]], 8);
   } else if (pose === 'shield' || pose === 'spear' || pose === 'lift') {
-    line(g, [[x - 16, y - 8], [x + 16, y - 8]], 7); line(g, [[x - 16, y + 6], [x + 16, y + 6]], 7);
+    line(g, [[x - 10, y - 5], [x + 10, y - 5]], 5); line(g, [[x - 10, y + 4], [x + 10, y + 4]], 5);
   } else { // open: three short fingers
-    line(g, [[x - 14, y - 20], [x - 20, y - 44]], 10);
-    line(g, [[x, y - 25], [x, y - 50]], 10);
-    line(g, [[x + 14, y - 20], [x + 22, y - 42]], 10);
+    line(g, [[x - 8, y - 12], [x - 12, y - 28]], 7);
+    line(g, [[x, y - 15], [x, y - 32]], 7);
+    line(g, [[x + 8, y - 12], [x + 13, y - 27]], 7);
   }
 }
 
 // ---- role geometry ----
 const ROLE = {
-  civA: { head: [192, 178], headY: 212, shW: 106, hemW: 78, hemY: 646 },   // hero
-  workA: { head: [202, 166], headY: 220, shW: 134, hemW: 110, hemY: 654 }, // stocky worker
-  civB: { head: [176, 184], headY: 216, shW: 96, hemW: 72, hemY: 674 },    // warga kebaya
-  civC: { head: [170, 188], headY: 224, shW: 92, hemW: 64, hemY: 698 },    // slim Raffles coat
+  civA: { head: [154, 142], headY: 196, shW: 82, hemW: 62, hemY: 648 },   // hero
+  workA: { head: [162, 136], headY: 202, shW: 102, hemW: 82, hemY: 652 }, // stocky worker
+  civB: { head: [146, 148], headY: 198, shW: 76, hemW: 60, hemY: 664 },    // warga kebaya
+  civC: { head: [142, 150], headY: 204, shW: 74, hemW: 54, hemY: 680 },    // slim Raffles coat
 };
 const roleOf = (o) => ROLE[o] ? o : 'civA';
 
 function torsoPath(g, R, bob) {
   g.beginPath();
-  g.moveTo(300 - R.shW, 402 + bob);
-  g.quadraticCurveTo(300, 378 + bob, 300 + R.shW, 402 + bob);      // shoulder line under head
+  g.moveTo(300 - R.shW, 356 + bob);
+  g.quadraticCurveTo(300, 334 + bob, 300 + R.shW, 356 + bob);      // shoulder line under head
   g.lineTo(300 + R.hemW, R.hemY + bob);
   g.quadraticCurveTo(300, R.hemY + 22 + bob, 300 - R.hemW, R.hemY + bob);
   g.closePath();
@@ -202,15 +202,15 @@ function drawTorso(g, role, shirt, bob) {
   torsoPath(g, R, bob); g.fillStyle = shirt; g.fill();
   g.save(); torsoPath(g, R, bob); g.clip();
   // soft cel shade on one side + hem band: costume depth, still flat
-  g.fillStyle = 'rgba(0,0,0,0.14)'; g.fillRect(300 + R.hemW * 0.35, 380 + bob, R.shW, R.hemY - 360);
-  g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(300 - R.shW, 380 + bob, 26, R.hemY - 360);
+  g.fillStyle = 'rgba(0,0,0,0.14)'; g.fillRect(300 + R.hemW * 0.35, 340 + bob, R.shW, R.hemY - 320);
+  g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(300 - R.shW, 340 + bob, 18, R.hemY - 320);
   if (role === 'civA') { // red sash diagonal + gold trim (hero)
     g.strokeStyle = '#c22f2f'; g.lineWidth = 34; g.beginPath();
-    g.moveTo(300 - R.shW + 6, 428 + bob); g.lineTo(300 + R.hemW - 4, R.hemY - 6 + bob); g.stroke();
+    g.moveTo(300 - R.shW + 6, 386 + bob); g.lineTo(300 + R.hemW - 4, R.hemY - 6 + bob); g.stroke();
     g.strokeStyle = '#f2c14e'; g.lineWidth = 7; g.beginPath();
     g.moveTo(300 - R.shW, R.hemY - 26 + bob); g.lineTo(300 + R.shW, R.hemY - 26 + bob); g.stroke();
     g.strokeStyle = '#f2c14e'; g.lineWidth = 8; g.beginPath(); // collar V
-    g.moveTo(262, 398 + bob); g.lineTo(300, 452 + bob); g.lineTo(338, 398 + bob); g.stroke();
+    g.moveTo(270, 354 + bob); g.lineTo(300, 410 + bob); g.lineTo(330, 354 + bob); g.stroke();
   } else if (role === 'workA') { // chest strap + belt + sarung stripes at hem
     g.strokeStyle = '#5d3a1e'; g.lineWidth = 22; g.beginPath();
     g.moveTo(300 - R.shW, R.hemY - 58 + bob); g.lineTo(300 + R.shW, R.hemY - 58 + bob); g.stroke();
@@ -218,30 +218,30 @@ function drawTorso(g, role, shirt, bob) {
     g.strokeStyle = '#f2c14e'; g.lineWidth = 6;
     for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(300 - R.shW, R.hemY - 30 + i * 16 + bob); g.lineTo(300 + R.shW, R.hemY - 30 + i * 16 + bob); g.stroke(); }
     g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 8; g.beginPath(); // open collar
-    g.moveTo(258, 400 + bob); g.lineTo(300, 470 + bob); g.lineTo(342, 400 + bob); g.stroke();
+    g.moveTo(264, 356 + bob); g.lineTo(300, 430 + bob); g.lineTo(336, 356 + bob); g.stroke();
   } else if (role === 'civB') { // kebaya V gold + brooch + batik skirt band
     g.strokeStyle = '#f2c14e'; g.lineWidth = 9; g.beginPath();
-    g.moveTo(252, 402 + bob); g.lineTo(300, 548 + bob); g.lineTo(348, 402 + bob); g.stroke();
-    ell(g, 300, 478 + bob, 15, 15, '#c22f2f', 6);
+    g.moveTo(262, 356 + bob); g.lineTo(300, 560 + bob); g.lineTo(338, 356 + bob); g.stroke();
+    ell(g, 300, 486 + bob, 12, 12, '#c22f2f', 5);
     g.fillStyle = '#7a2e3f'; g.fillRect(300 - R.shW, R.hemY - 66 + bob, R.shW * 2, 80);
     g.fillStyle = '#f2c14e';
     for (let i = 0; i < 5; i++) ell(g, 238 + i * 32, R.hemY - 28 + bob, 7, 7, '#f2c14e');
   } else if (role === 'civC') { // cravat + gold buttons + coat centre line
-    shape(g, [[266, 394 + bob], [334, 394 + bob], [300, 512 + bob]], '#f5efe0', 8);
-    line(g, [[300, 512 + bob], [300, R.hemY + bob]], 7, 'rgba(0,0,0,0.4)');
-    for (let i = 0; i < 3; i++) ell(g, 300, 548 + i * 52 + bob, 10, 10, '#f2c14e', 5);
+    shape(g, [[270, 350 + bob], [330, 350 + bob], [300, 486 + bob]], '#f5efe0', 7);
+    line(g, [[300, 486 + bob], [300, R.hemY + bob]], 6, 'rgba(0,0,0,0.4)');
+    for (let i = 0; i < 3; i++) ell(g, 300, 528 + i * 56 + bob, 8, 8, '#f2c14e', 4);
   }
   g.restore();
-  torsoPath(g, R, bob); g.lineWidth = 13; g.strokeStyle = SINK; g.lineJoin = 'round'; g.stroke();
+  torsoPath(g, R, bob); g.lineWidth = 10; g.strokeStyle = SINK; g.lineJoin = 'round'; g.stroke();
   // sleeve caps: small, fused to torso, covering the arm joint (menyatu)
   for (const side of [-1, 1]) {
     shape(g, [
-      [300 + side * (R.shW - 26), 394 + bob],
-      [300 + side * (R.shW + 46), 424 + bob],
-      [300 + side * (R.shW + 34), 518 + bob],
-      [300 + side * (R.shW - 34), 500 + bob],
-    ], shirt, 12);
-    line(g, [[300 + side * (R.shW + 34), 518 + bob], [300 + side * (R.shW - 34), 500 + bob]], 8, 'rgba(0,0,0,0.35)');
+      [300 + side * (R.shW - 18), 350 + bob],
+      [300 + side * (R.shW + 22), 372 + bob],
+      [300 + side * (R.shW + 10), 430 + bob],
+      [300 + side * (R.shW - 20), 424 + bob],
+    ], shirt, 9);
+    line(g, [[300 + side * (R.shW + 10), 430 + bob], [300 + side * (R.shW - 34), 500 + bob]], 8, 'rgba(0,0,0,0.35)');
   }
 }
 
@@ -319,8 +319,8 @@ export const stickmanFront = (p, opts = {}) => {
 
   // warga long hair behind everything
   if (role === 'civB') {
-    ell(g, 126, 400 + bob, 36, 195, '#241a14', 10, 0.1);
-    ell(g, 474, 400 + bob, 36, 195, '#241a14', 10, -0.1);
+    ell(g, 158, 390 + bob, 27, 185, '#241a14', 8, 0.08);
+    ell(g, 442, 390 + bob, 27, 185, '#241a14', 8, -0.08);
   }
 
   // legs: thin black, alternating walk with knee lift, simple shoes
@@ -329,36 +329,37 @@ export const stickmanFront = (p, opts = {}) => {
   const leg = (side) => {
     const s = walking ? Math.sin(ph + (side < 0 ? 0 : Math.PI)) : 0;
     const lift = walking ? Math.max(0, Math.cos(ph + (side < 0 ? 0 : Math.PI))) * 50 : 0;
-    const hip = [300 + side * 46, hipY];
-    const foot = [300 + side * 58 + s * 58, 946 - lift];
+    const hip = [300 + side * 34, hipY];
+    const foot = [300 + side * 44 + s * 64, 946 - lift];
     const knee = [(hip[0] + foot[0]) / 2 + side * 10 + s * 16, (hip[1] + foot[1]) / 2 - lift * 0.4];
-    line(g, [hip, knee, foot], 16);
+    line(g, [hip, knee, foot], 10);
     // shoe: sole sits exactly on the card ground line (y=965) when planted
-    ell(g, foot[0] + 15, foot[1] + 9, 40, 16, role === 'civC' ? '#17130f' : '#4a3220', 9, -lift * 0.004);
-    if (lift < 4) line(g, [[foot[0] - 22, 963], [foot[0] + 52, 963]], 7, 'rgba(23,19,22,0.55)');
+    ell(g, foot[0] + 11, foot[1] + 9, 29, 12, role === 'civC' ? '#17130f' : '#4a3220', 7, -lift * 0.004);
+    if (lift < 4) line(g, [[foot[0] - 16, 963], [foot[0] + 40, 963]], 5, 'rgba(23,19,22,0.55)');
   };
   leg(-1); leg(1);
 
   // arms first (torso + sleeve caps cover the shoulder joint = fused)
-  const shoulderY = 448 + bob;
+  const shoulderY = 398 + bob;
   const swingL = (opts.armSwing || 0) + (walking && L === 'hang' ? Math.sin(ph) * 26 : 0);
   const swingR = -(opts.armSwing || 0) + (walking && Rr === 'hang' ? -Math.sin(ph) * 26 : 0);
-  const aL = armPoints(-1, L, [300 - (R.shW - 14), shoulderY], gest, swingL, opts.wavePh);
-  const aR = armPoints(1, Rr, [300 + (R.shW - 14), shoulderY], gest, swingR, opts.wavePh);
-  line(g, [[300 - (R.shW - 14), shoulderY], aL.elbow, aL.hand], 16);
-  line(g, [[300 + (R.shW - 14), shoulderY], aR.elbow, aR.hand], 16);
+  const aL = armPoints(-1, L, [300 - (R.shW - 10), shoulderY], gest, swingL, opts.wavePh);
+  const aR = armPoints(1, Rr, [300 + (R.shW - 10), shoulderY], gest, swingR, opts.wavePh);
+  line(g, [[300 - (R.shW - 10), shoulderY], aL.elbow, aL.hand], 10);
+  line(g, [[300 + (R.shW - 10), shoulderY], aR.elbow, aR.hand], 10);
 
   drawTorso(g, role, shirt, bob);
 
   // neck shadow under huge head
-  ell(g, 300, 402 + bob, 62, 20, 'rgba(0,0,0,0.18)');
+  ell(g, 300, 356 + bob, 48, 15, 'rgba(0,0,0,0.18)');
 
   // head group follows headTilt (identity + face + head move together)
   g.save();
-  g.translate(300, 392 + bob); g.rotate((opts.headTilt || 0) * Math.PI / 180);
-  g.translate(-300 + (opts.headTilt || 0) * 1.2, -392 - bob);
-  ell(g, 300, R.headY + bob, R.head[0], R.head[1], opts.headColor || SWHITE, 16);
-  drawHeadIdentity(g, role, bob);
+  g.translate(300, 344 + bob); g.rotate((opts.headTilt || 0) * Math.PI / 180);
+  g.translate(-300 + (opts.headTilt || 0) * 1.2, -344 - bob);
+  ell(g, 300, R.headY + bob, R.head[0], R.head[1], opts.headColor || SWHITE, 12);
+  g.save(); g.translate(300, R.headY + bob); g.scale(R.head[0] / 190, R.head[1] / 176); g.translate(-300, -212 - bob);
+  drawHeadIdentity(g, role, bob); g.restore();
   g.save(); g.translate(0, bob); drawFace(g, expr, look, opts.blink || 0, opts); g.restore();
   if ((opts.hat || opts.cap || opts.capStyle) && role !== 'civC')
     drawCap(g, opts.capStyle || 'backward', opts.hatColor || '#d83d43');

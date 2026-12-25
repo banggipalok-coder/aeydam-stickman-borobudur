@@ -21,7 +21,7 @@ const lerp3 = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const ramp = (f, a, b) => clamp((f - a) / (b - a));
 
 export const LIGHTS = {
-  day: { az: 128, el: 52, sky: '#a9cdf0', ground: '#5d7038', hemi: 0.92, sun: '#ffeecb', sunI: 3.5, fog: '#7fb6de', fogNear: 62, fogFar: 360,
+  day: { az: 128, el: 52, sky: '#a9cdf0', ground: '#5d7038', hemi: 1.25, sun: '#ffeecb', sunI: 4.4, fog: '#8fc3e8', fogNear: 80, fogFar: 520,
     skyTop: '#185aa8', skyHor: '#7fc0ea', sat: 1.28, sunDisc: '#fff6d8', sunSize: 0.0028, waterDeep: '#2c6c8c', waterShal: '#5aaec4', glint: '#effaff', vig: 0.2, shadowExt: 24 },
   golden: { az: 20, el: 14, sky: '#9a90c8', ground: '#6a4c40', hemi: 0.72, sun: '#ffc98f', sunI: 3.0, fog: '#cf9a68', fogNear: 46, fogFar: 420,
     skyTop: '#46549c', skyHor: '#e8a868', sunDisc: '#fff0c8', sunSize: 0.0035, sat: 1.04, gain: '#fff6ea', waterDeep: '#3d5a86', waterShal: '#d99a6e',
@@ -306,7 +306,7 @@ export const actorsAt = (f, T) => {
 const FX = (key, draw, pos, s, extra = {}) => ({ key, draw, x: pos[0], y: pos[1], z: pos[2], s, blob: false, shadow: false, order: 5, ...extra });
 export const fxAt = (f, T) => {
   const S = shotAt(f), out = [];
-  for (let i = 0; i < 30; i++) { // drifting leaves / dust motes, always alive
+  for (let i = 0; i < 48; i++) { // drifting leaves / dust motes, always alive
     const t = ((f * 0.004) + i / 30) % 1;
     out.push(FX('leaf' + i % 3, (p) => T.fxLeaf(p, i % 2 ? '#7fae4c' : '#c9b458'),
       [-9 + (i % 10) * 2 + Math.sin(f * 0.05 + i * 2.1) * 1.1, 7.5 - t * 6.8, 5 + (i % 4) * 1.9], 0.17,
