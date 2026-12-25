@@ -21,10 +21,10 @@ const lerp3 = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const ramp = (f, a, b) => clamp((f - a) / (b - a));
 
 export const LIGHTS = {
-  day: { az: 128, el: 52, sky: '#cfe2f6', ground: '#6d7a44', hemi: 0.96, sun: '#fff3da', sunI: 3.45, fog: '#cfe0ee', fogNear: 48, fogFar: 300,
-    skyTop: '#2f74c8', skyHor: '#d7e9f6', sat: 1.2, sunDisc: '#fff6d8', sunSize: 0.0028, waterDeep: '#2c6c8c', waterShal: '#5aaec4', glint: '#effaff', vig: 0.2, shadowExt: 24 },
-  golden: { az: 20, el: 14, sky: '#9a90c8', ground: '#6a4c40', hemi: 0.72, sun: '#ffc98f', sunI: 3.0, fog: '#e8c39a', fogNear: 40, fogFar: 400,
-    skyTop: '#5f6fae', skyHor: '#f2c184', sunDisc: '#fff0c8', sunSize: 0.0035, sat: 1.04, gain: '#fff6ea', waterDeep: '#3d5a86', waterShal: '#d99a6e',
+  day: { az: 128, el: 52, sky: '#a9cdf0', ground: '#5d7038', hemi: 0.92, sun: '#ffeecb', sunI: 3.5, fog: '#7fb6de', fogNear: 62, fogFar: 360,
+    skyTop: '#185aa8', skyHor: '#7fc0ea', sat: 1.28, sunDisc: '#fff6d8', sunSize: 0.0028, waterDeep: '#2c6c8c', waterShal: '#5aaec4', glint: '#effaff', vig: 0.2, shadowExt: 24 },
+  golden: { az: 20, el: 14, sky: '#9a90c8', ground: '#6a4c40', hemi: 0.72, sun: '#ffc98f', sunI: 3.0, fog: '#cf9a68', fogNear: 46, fogFar: 420,
+    skyTop: '#46549c', skyHor: '#e8a868', sunDisc: '#fff0c8', sunSize: 0.0035, sat: 1.04, gain: '#fff6ea', waterDeep: '#3d5a86', waterShal: '#d99a6e',
     glint: '#ffe2a8', vig: 0.26, shadowExt: 24 },
 };
 export const lightFor = (S, f) => ({ ...LIGHTS[S.light] });
